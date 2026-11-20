@@ -4,53 +4,49 @@ using System.Threading.Tasks;
 using Firebase.Firestore;
 using UnityEngine;
 
+/// <summary>
+/// FALLBACK ONLY - use this if you cannot recover your original CustomProgressSaver.
+/// It is rebuilt from the fields the teacher app reads, not from your original code,
+/// so check it against what you had:
+///   Students/{id}/Progress/customed  ->  lessons.{lessonId}
+///     title, teacherId, bestScore, lastScore, attempts, lastPlayedAt
+/// Scores are saved as a PERCENT (0-100), like the built-in lessons' highestScore.
+/// If your original saved raw scores instead, change `percent` to `score`.
+/// </summary>
 public static class CustomProgressSaver
 {
     public static async Task Save(string studentId, string lessonId, string title,
-                                  string teacherId, int correct, int total)
+                                  string teacherId, int score, int total)
     {
         if (string.IsNullOrEmpty(studentId))
-        {
-            Debug.LogWarning("[CustomProgress] No student id, result not saved.");
-            return;
-        }
+            throw new ArgumentException("No student id - is the student logged in?");
 
         DocumentReference doc = FirebaseFirestore.DefaultInstance
             .Collection("Students").Document(studentId)
             .Collection("Progress").Document("customed");
 
-        int score = total > 0 ? Mathf.RoundToInt(100f * correct / total) : 0;
-        int attempts = 0;
-        int best = 0;
-
         DocumentSnapshot snap = await doc.GetSnapshotAsync();
-        if (snap.Exists
-            && snap.TryGetValue("lessons", out Dictionary<string, object> lessons)
-            && lessons.TryGetValue(lessonId, out object entryObj)
-            && entryObj is Dictionary<string, object> entry)
+        long attempts = 0, best = 0;
+        if (snap.Exists)
         {
-            if (entry.TryGetValue("attempts", out object a)) attempts = Convert.ToInt32(a);
-            if (entry.TryGetValue("bestScore", out object b)) best = Convert.ToInt32(b);
+            snap.TryGetValue("lessons." + lessonId + ".attempts", out attempts);
+            snap.TryGetValue("lessons." + lessonId + ".bestScore", out best);
         }
 
-        var lessonEntry = new Dictionary<string, object>
+        long percent = Mathf.RoundToInt(100f * score / Mathf.Max(1, total));
+
+        var entry = new Dictionary<string, object>
         {
             { "title", title },
             { "teacherId", teacherId },
-            { "bestScore", Mathf.Max(best, score) },
-            { "lastScore", score },
+            { "bestScore", Math.Max(best, percent) },
+            { "lastScore", percent },
             { "attempts", attempts + 1 },
-            { "totalQuestions", total },
-            { "lastPlayedAt", FieldValue.ServerTimestamp },
+            { "lastPlayedAt", FieldValue.ServerTimestamp }
         };
+        var root = new Dictionary<string, object> {
+            { "lessons", new Dictionary<string, object> { { lessonId, entry } } } };
 
-        var update = new Dictionary<string, object>
-        {
-            { "studentID", studentId },
-            { "lessons", new Dictionary<string, object> { { lessonId, lessonEntry } } },
-        };
-
-        // MergeAll updates only this lesson's entry and leaves the others alone.
-        await doc.SetAsync(update, SetOptions.MergeAll);
+        await doc.SetAsync(root, SetOptions.MergeAll);
     }
 }

@@ -23,8 +23,6 @@ public class CustomQuizManager : MonoBehaviour
         public AudioClip clip;
         public int correctIndex;
         public List<QuizChoice> choices = new List<QuizChoice>();
-
-        private string lessonId, lessonTitle, teacherId;
     }
 
     [Header("Recorded prompts")]
@@ -50,6 +48,7 @@ public class CustomQuizManager : MonoBehaviour
     private Coroutine seqRoutine;
     private int qIndex, cIndex, score;
     private bool loading = true, busy, answering;
+    private string lessonId, lessonTitle, teacherId;
 
     private void Awake()
     {
@@ -121,7 +120,7 @@ public class CustomQuizManager : MonoBehaviour
         }
 
         Dictionary<string, object> data = task.Result.ToDictionary();
-                lessonId = id;
+        lessonId = id;
         lessonTitle = Get(data, "title") as string ?? "";
         teacherId = Get(data, "teacher_id") as string ?? "";
         yield return LoadClip(Get(data, "instruction_audio"), c => instructionClip = c);
@@ -197,7 +196,7 @@ public class CustomQuizManager : MonoBehaviour
         yield return SequenceRoutine(correct ? correctClip : wrongClip);
 
         qIndex++;
-                if (qIndex >= questions.Count)
+        if (qIndex >= questions.Count)
         {
             busy = true;
             Debug.Log("[CustomQuiz] Finished. Score " + score + "/" + questions.Count);

@@ -692,6 +692,7 @@ GameObject:
   - component: {fileID: 1586095474}
   - component: {fileID: 1586095478}
   - component: {fileID: 1586095484}
+  - component: {fileID: 1586095485}
   m_Layer: 5
   m_Name: CustomLesson
   m_TagString: Untagged
@@ -919,6 +920,28 @@ MonoBehaviour:
   logInputs: 0
   playLetterSoundOnChord: 1
   playOtherPatternSoundOnChord: 1
+--- !u!114 &1586095485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69e30fb817e47d8418bf75f2b449f3c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomQuizManager
+  loadingClip: {fileID: 0}
+  loadErrorClip: {fileID: 0}
+  noQuestionsClip: {fileID: 0}
+  correctClip: {fileID: 8300000, guid: 806f9040f8926b94db47e2caef85d97b, type: 3}
+  wrongClip: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+  finishedClip: {fileID: 0}
+  goingBackClip: {fileID: 0}
+  questionText: {fileID: 0}
+  choiceText: {fileID: 0}
+  previousSceneName: CustomLessonMenu
 --- !u!1 &1994920827
 GameObject:
   m_ObjectHideFlags: 0
