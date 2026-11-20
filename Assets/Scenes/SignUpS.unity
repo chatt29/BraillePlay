@@ -2168,7 +2168,11 @@ MonoBehaviour:
   submitKey: 32
   deleteOrNoKey: 8
   yesOrNextKey: 32
+<<<<<<< HEAD
   loginKey: 13
+=======
+  loginKey: 32
+>>>>>>> 83434b428e0ce98adeb40bba5e1b546b14bc9ac3
   spaceKey: 13
   correctKey: 49
   wrongKey: 50
