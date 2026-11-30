@@ -483,17 +483,17 @@ MonoBehaviour:
   dot5Key: 100
   dot6Key: 115
   upKey: 273
-  downKey: 275
+  downKey: 274
   leftKey: 276
-  rightKey: 274
+  rightKey: 275
   pauseKey: 112
   backKey: 27
   repeatKey: 114
-  submitKey: 32
+  submitKey: 13
   deleteOrNoKey: 8
-  yesOrNextKey: 32
-  loginKey: 32
-  spaceKey: 13
+  yesOrNextKey: 13
+  loginKey: 13
+  spaceKey: 32
   correctKey: 49
   wrongKey: 50
   audioSource: {fileID: 0}

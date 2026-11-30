@@ -943,16 +943,11 @@ MonoBehaviour:
   pauseKey: 112
   backKey: 8
   repeatKey: 114
-  submitKey: 32
+  submitKey: 13
   deleteOrNoKey: 8
-<<<<<<< HEAD
   yesOrNextKey: 13
   loginKey: 13
-=======
-  yesOrNextKey: 32
-  loginKey: 32
->>>>>>> 83434b428e0ce98adeb40bba5e1b546b14bc9ac3
-  spaceKey: 13
+  spaceKey: 32
   correctKey: 49
   wrongKey: 50
   audioSource: {fileID: 1586095478}

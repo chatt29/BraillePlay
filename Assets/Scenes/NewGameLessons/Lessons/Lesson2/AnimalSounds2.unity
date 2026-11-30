@@ -1447,7 +1447,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LessonController
   quizController: {fileID: 1586095492}
   voiceAudioSource: {fileID: 1586095478}
-  welcomeAudio: {fileID: 0}
+  welcomeAudio: {fileID: 8300000, guid: 906a83afd71df25469f874ae04b47dc1, type: 3}
   letsLearnAudio: {fileID: 0}
   repeatLessonAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
   lessonPages:
@@ -1476,6 +1476,11 @@ MonoBehaviour:
   repeatLessonAudio: {fileID: 0}
   mainMenuSceneName: GameMenu
   backKey: 8
+  longPressDuration: 1.5
+  longPressSceneName: MainMenuNew
+  onLongPress:
+    m_PersistentCalls:
+      m_Calls: []
   lessonPages: []
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
