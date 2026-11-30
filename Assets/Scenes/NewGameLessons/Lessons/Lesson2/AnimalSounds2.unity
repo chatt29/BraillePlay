@@ -976,6 +976,7 @@ GameObject:
   - component: {fileID: 1586095484}
   - component: {fileID: 1586095493}
   - component: {fileID: 1586095492}
+  - component: {fileID: 1586095494}
   m_Layer: 5
   m_Name: AnimalSounds2Manager
   m_TagString: Untagged
@@ -1424,7 +1425,7 @@ MonoBehaviour:
     supportMessage: 
     supportAudio: {fileID: 8300000, guid: b89701a8c35b5dd4093daa58960f8e1b, type: 3}
   delayAfterVoice: 0.35
-  noAudioTextDelay: 0
+  noAudioFallbackDelay: 0
   delayAfterCorrect: 0.75
   mistakesBeforeSupport: 3
   resetMistakesAfterSupport: 1
@@ -1448,15 +1449,36 @@ MonoBehaviour:
   voiceAudioSource: {fileID: 1586095478}
   welcomeAudio: {fileID: 0}
   letsLearnAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
   lessonPages:
   - title: 
     lessonText: 
     lessonAudio: {fileID: 8300000, guid: 58eba76879427134099b76579c3b3079, type: 3}
-  lessonChoiceMessage: You have finished learning about animal sounds. Press repeat
-    to repeat the lesson or press next to begin the quiz.
-  lessonChoiceAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
   delayAfterVoice: 0.35
-  noAudioTextDelay: 0
+  noAudioFallbackDelay: 0
+  logDebug: 1
+--- !u!114 &1586095494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9591642784aede446812d5abd2d5eec6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonControllerWithBack
+  quizController: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 0}
+  mainMenuSceneName: GameMenu
+  backKey: 8
+  lessonPages: []
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 2
   logDebug: 1
 --- !u!1 &1625502103
 GameObject:
