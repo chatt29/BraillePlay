@@ -4,29 +4,8 @@ using UnityEngine;
 namespace BraillePlay.GameMenu
 {
     /// <summary>
-    /// Reads input only and raises events - zero UI logic, zero knowledge of
-    /// menu state, per the README. Translates the project's existing
-    /// BrailleMapping D-pad events into the GameMenu's own vocabulary
-    /// (Up/Down/Left/Right/Enter/Back) so GameMenuManager never depends on
-    /// BrailleMapping directly.
-    ///
-    /// OnBack fires on BrailleMapping.OnDeleteOrNo (Backspace), not
-    /// BrailleMapping.OnBack (Escape) - the whole app uses Backspace as its
-    /// one "go back / no" key (quiz-end prompt, logout prompt, mid-quiz quit
-    /// confirm), so this popup close needed to match instead of being the
-    /// one place still listening for Escape.
-    ///
-    /// ASSUMPTION: this assumes BrailleMapping exposes OnLeft/OnRight events
-    /// in addition to the OnUp/OnDown/OnSubmit/OnDeleteOrNo it already
-    /// exposes (used today by AccessibleFormNavigator). If BrailleMapping
-    /// doesn't have Left/Right yet, add them there for consistency with the
-    /// rest of the accessible-input pipeline - don't poll Input directly
-    /// here, or every other braille-driven screen will interpret the D-pad
-    /// differently from this one.
-    ///
-    /// InputLocked is set by GameMenuManager while an animation plays (see
-    /// README "Input Lock" requirement) - every handler below bails out
-    /// early while it's true.
+    /// Reads BrailleMapping events, optional keyboard inputs, and LongPressBackDetector
+    /// events, then raises high-level menu events while respecting InputLocked.
     /// </summary>
     public class GameMenuNavigator : MonoBehaviour
     {
@@ -36,9 +15,13 @@ namespace BraillePlay.GameMenu
         public event Action OnRight;
         public event Action OnEnter;
         public event Action OnBack;
+        public event Action OnLongPressBackRequested;
 
-        /// <summary>While true, all input is ignored. Set by GameMenuManager during animations.</summary>
+        [SerializeField] private bool enableKeyboardFallback = true;
+
         public bool InputLocked { get; set; }
+
+        private LongPressBackDetector _subscribedDetector;
 
         private void OnEnable()
         {
@@ -48,6 +31,8 @@ namespace BraillePlay.GameMenu
             BrailleMapping.OnRight += HandleRight;
             BrailleMapping.OnSubmit += HandleEnter;
             BrailleMapping.OnDeleteOrNo += HandleBack;
+
+            TrySubscribeToDetector();
         }
 
         private void OnDisable()
@@ -58,6 +43,54 @@ namespace BraillePlay.GameMenu
             BrailleMapping.OnRight -= HandleRight;
             BrailleMapping.OnSubmit -= HandleEnter;
             BrailleMapping.OnDeleteOrNo -= HandleBack;
+
+            UnsubscribeFromDetector();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeFromDetector();
+        }
+
+        private void Update()
+        {
+            if (_subscribedDetector != LongPressBackDetector.Instance)
+            {
+                UnsubscribeFromDetector();
+                TrySubscribeToDetector();
+            }
+
+            if (!enableKeyboardFallback || InputLocked) return;
+
+            if (Input.GetKeyDown(KeyCode.UpArrow)) HandleUp();
+            else if (Input.GetKeyDown(KeyCode.DownArrow)) HandleDown();
+            else if (Input.GetKeyDown(KeyCode.LeftArrow)) HandleLeft();
+            else if (Input.GetKeyDown(KeyCode.RightArrow)) HandleRight();
+            else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) HandleEnter();
+            else if (Input.GetKeyDown(KeyCode.Escape)) HandleBack();
+        }
+
+        private void TrySubscribeToDetector()
+        {
+            LongPressBackDetector detector = LongPressBackDetector.Instance;
+            if (detector == null || _subscribedDetector == detector) return;
+
+            detector.OnLongPressBack += HandleLongPressBack;
+            _subscribedDetector = detector;
+        }
+
+        private void UnsubscribeFromDetector()
+        {
+            if (_subscribedDetector == null) return;
+
+            _subscribedDetector.OnLongPressBack -= HandleLongPressBack;
+            _subscribedDetector = null;
+        }
+
+        private void HandleLongPressBack()
+        {
+            if (!isActiveAndEnabled || InputLocked) return;
+            OnLongPressBackRequested?.Invoke();
         }
 
         private void HandleUp() { if (!InputLocked) OnUp?.Invoke(); }

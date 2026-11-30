@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BraillePlay.GameMenu
 {
@@ -6,10 +8,10 @@ namespace BraillePlay.GameMenu
     {
         MainMenu,
         LessonPopup,
+        LogoutConfirm,
         Loading
     }
 
-    /// <summary>Which row/button has focus in MainMenu state, top to bottom.</summary>
     public enum MenuRowSelection
     {
         Guides,
@@ -18,8 +20,8 @@ namespace BraillePlay.GameMenu
     }
 
     /// <summary>
-    /// The brain of the menu. Owns state + selection and coordinates the
-    /// other managers. Never animates, speaks, or loads scenes itself.
+    /// Coordinates menu state, UI animations, spoken announcements,
+    /// scene transitions, and logout confirmation.
     /// </summary>
     public class GameMenuManager : MonoBehaviour
     {
@@ -32,83 +34,147 @@ namespace BraillePlay.GameMenu
         [SerializeField] private GameMenuUI ui;
         [SerializeField] private GameMenuAccessibility accessibility;
         [SerializeField] private LessonPopupManager lessonPopup;
+        [SerializeField] private GameObject logoutConfirmPanel;
         [SerializeField] private SceneLoader sceneLoader;
 
-        [Header("Startup")]
+        [Header("Startup & Logout")]
         [SerializeField] private bool announceWelcomeOnStart = true;
+        [SerializeField] private string loginSceneName = "MainMenuNew";
+        [SerializeField] private string logoutPromptMessage = "Are you sure you want to log out? Press Enter to confirm or Backspace to cancel.";
+        [SerializeField] private string logoutCancelledMessage = "Logout cancelled.";
 
         private GameMenuState state = GameMenuState.Loading;
         private MenuRowSelection selectedRow = MenuRowSelection.Guides;
 
         private int guideIndex;
         private int lessonIndex;
+        private bool isLoggingOut;
+        private float confirmInputCooldown;
+
+        public GameMenuState CurrentState => state;
+        public MenuRowSelection SelectedRow => selectedRow;
+        public int GuideIndex => guideIndex;
+        public int LessonIndex => lessonIndex;
+
+        private GuideData CurrentGuide => guideDatabase != null ? guideDatabase.Get(guideIndex) : null;
+        private LessonData CurrentLesson => lessonDatabase != null ? lessonDatabase.Get(lessonIndex) : null;
+
+        private void Awake()
+        {
+            if (navigator == null) navigator = GetComponent<GameMenuNavigator>();
+            if (accessibility == null) accessibility = GetComponent<GameMenuAccessibility>();
+        }
 
         private void OnEnable()
         {
-            navigator.OnUp += HandleUp;
-            navigator.OnDown += HandleDown;
-            navigator.OnLeft += HandleLeft;
-            navigator.OnRight += HandleRight;
-            navigator.OnEnter += HandleEnter;
-            navigator.OnBack += HandleBack;
-            ui.OnCustomLessonsClicked += HandleCustomLessonsClicked;
+            isLoggingOut = false;
+
+            if (navigator != null)
+            {
+                navigator.OnUp += HandleUp;
+                navigator.OnDown += HandleDown;
+                navigator.OnLeft += HandleLeft;
+                navigator.OnRight += HandleRight;
+                navigator.OnEnter += HandleEnter;
+                navigator.OnBack += HandleBack;
+                navigator.OnLongPressBackRequested += OpenLogoutConfirm;
+            }
+
+            if (ui != null)
+            {
+                ui.OnCustomLessonsClicked += HandleCustomLessonsClicked;
+            }
         }
 
         private void OnDisable()
         {
-            navigator.OnUp -= HandleUp;
-            navigator.OnDown -= HandleDown;
-            navigator.OnLeft -= HandleLeft;
-            navigator.OnRight -= HandleRight;
-            navigator.OnEnter -= HandleEnter;
-            navigator.OnBack -= HandleBack;
-            ui.OnCustomLessonsClicked -= HandleCustomLessonsClicked;
+            if (navigator != null)
+            {
+                navigator.OnUp -= HandleUp;
+                navigator.OnDown -= HandleDown;
+                navigator.OnLeft -= HandleLeft;
+                navigator.OnRight -= HandleRight;
+                navigator.OnEnter -= HandleEnter;
+                navigator.OnBack -= HandleBack;
+                navigator.OnLongPressBackRequested -= OpenLogoutConfirm;
+            }
+
+            if (ui != null)
+            {
+                ui.OnCustomLessonsClicked -= HandleCustomLessonsClicked;
+            }
         }
 
         private void Start()
         {
+            SetLogoutPanelActive(false);
             state = GameMenuState.Loading;
-            navigator.InputLocked = true;
+            SetInputLocked(true);
 
             if (ProgressManager.Instance != null && !ProgressManager.Instance.IsLoaded)
+            {
                 ProgressManager.Instance.OnProgressLoaded += BeginMenu;
+            }
             else
+            {
                 BeginMenu();
+            }
+        }
+
+        private void Update()
+        {
+            if (confirmInputCooldown > 0f)
+            {
+                confirmInputCooldown -= Time.unscaledDeltaTime;
+            }
         }
 
         private void BeginMenu()
         {
             if (ProgressManager.Instance != null)
+            {
                 ProgressManager.Instance.OnProgressLoaded -= BeginMenu;
+            }
 
             ApplyReturnFromQuizIfAny();
 
             bool returningFromLesson = MenuReturn.Consume(out int finishedLessonNumber);
+            int guideCount = guideDatabase != null ? guideDatabase.Count : 0;
+            int lessonCount = lessonDatabase != null ? lessonDatabase.Count : 0;
 
             guideIndex = 0;
-            lessonIndex = returningFromLesson ? FindLessonIndex(finishedLessonNumber) : 0;
+            lessonIndex = returningFromLesson ? FindLessonIndex(finishedLessonNumber, lessonCount) : 0;
             selectedRow = returningFromLesson ? MenuRowSelection.Lessons : MenuRowSelection.Guides;
 
-            ui.Initialize(
-                CurrentGuide, guideIndex > 0, guideIndex < guideDatabase.Count - 1,
-                CurrentLesson, lessonIndex > 0, lessonIndex < lessonDatabase.Count - 1,
-                startOnGuides: !returningFromLesson);
+            if (ui != null)
+            {
+                ui.Initialize(
+                    CurrentGuide, guideIndex > 0, guideIndex < guideCount - 1,
+                    CurrentLesson, lessonIndex > 0, lessonIndex < lessonCount - 1,
+                    startOnGuides: !returningFromLesson);
+            }
 
             state = GameMenuState.MainMenu;
-            navigator.InputLocked = false;
+            SetInputLocked(false);
 
-            // One combined sentence so "Welcome." isn't cut off by the row announcement.
             bool welcome = announceWelcomeOnStart && !returningFromLesson;
-            accessibility.AnnounceRowSelected(selectedRow, CurrentGuide, CurrentLesson, includeWelcome: welcome);
+            if (accessibility != null)
+            {
+                accessibility.AnnounceRowSelected(selectedRow, CurrentGuide, CurrentLesson, includeWelcome: welcome);
+            }
         }
 
-        private int FindLessonIndex(int lessonNumber)
+        private int FindLessonIndex(int lessonNumber, int lessonCount)
         {
-            for (int i = 0; i < lessonDatabase.Count; i++)
+            if (lessonDatabase == null) return 0;
+
+            for (int i = 0; i < lessonCount; i++)
             {
                 LessonData lesson = lessonDatabase.Get(i);
                 if (lesson != null && lesson.LessonNumber == lessonNumber)
+                {
                     return i;
+                }
             }
 
             return 0;
@@ -120,8 +186,21 @@ namespace BraillePlay.GameMenu
             if (pending == null || ProgressManager.Instance == null) return;
         }
 
-        private GuideData CurrentGuide => guideDatabase.Get(guideIndex);
-        private LessonData CurrentLesson => lessonDatabase.Get(lessonIndex);
+        private void SetInputLocked(bool locked)
+        {
+            if (navigator != null)
+            {
+                navigator.InputLocked = locked;
+            }
+        }
+
+        private void SetLogoutPanelActive(bool active)
+        {
+            if (logoutConfirmPanel != null)
+            {
+                logoutConfirmPanel.SetActive(active);
+            }
+        }
 
         private void HandleUp()
         {
@@ -142,14 +221,24 @@ namespace BraillePlay.GameMenu
         private void SwitchRow(MenuRowSelection newRow)
         {
             MenuRowSelection oldRow = selectedRow;
-            navigator.InputLocked = true;
+            SetInputLocked(true);
 
-            System.Action done = () =>
+            Action done = () =>
             {
                 selectedRow = newRow;
-                navigator.InputLocked = false;
-                accessibility.AnnounceRowSelected(newRow, CurrentGuide, CurrentLesson);
+                SetInputLocked(false);
+
+                if (accessibility != null)
+                {
+                    accessibility.AnnounceRowSelected(newRow, CurrentGuide, CurrentLesson);
+                }
             };
+
+            if (ui == null)
+            {
+                done();
+                return;
+            }
 
             bool involvesCustomButton = oldRow == MenuRowSelection.CustomLessons || newRow == MenuRowSelection.CustomLessons;
 
@@ -161,65 +250,119 @@ namespace BraillePlay.GameMenu
 
         private void HandleLeft()
         {
-            if (state == GameMenuState.MainMenu) { MoveSelection(-1); return; }
-            if (state == GameMenuState.LessonPopup) { navigator.InputLocked = true; lessonPopup.HandleLeft(() => navigator.InputLocked = false); }
+            if (state == GameMenuState.MainMenu)
+            {
+                MoveSelection(-1);
+                return;
+            }
+
+            if (state == GameMenuState.LessonPopup && lessonPopup != null)
+            {
+                SetInputLocked(true);
+                lessonPopup.HandleLeft(() => SetInputLocked(false));
+            }
         }
 
         private void HandleRight()
         {
-            if (state == GameMenuState.MainMenu) { MoveSelection(1); return; }
-            if (state == GameMenuState.LessonPopup) { navigator.InputLocked = true; lessonPopup.HandleRight(() => navigator.InputLocked = false); }
+            if (state == GameMenuState.MainMenu)
+            {
+                MoveSelection(1);
+                return;
+            }
+
+            if (state == GameMenuState.LessonPopup && lessonPopup != null)
+            {
+                SetInputLocked(true);
+                lessonPopup.HandleRight(() => SetInputLocked(false));
+            }
         }
 
         private void MoveSelection(int direction)
         {
-            // The Custom Lessons button has nothing to browse.
             if (selectedRow == MenuRowSelection.CustomLessons) return;
 
             if (selectedRow == MenuRowSelection.Guides)
             {
-                int newIndex = Mathf.Clamp(guideIndex + direction, 0, guideDatabase.Count - 1);
+                int count = guideDatabase != null ? guideDatabase.Count : 0;
+                if (count == 0) return;
+
+                int newIndex = Mathf.Clamp(guideIndex + direction, 0, count - 1);
                 if (newIndex == guideIndex) return;
 
                 guideIndex = newIndex;
-                navigator.InputLocked = true;
-                ui.PlayGuideCarousel(CurrentGuide, direction, guideIndex > 0, guideIndex < guideDatabase.Count - 1, () =>
+                SetInputLocked(true);
+
+                Action onComplete = () =>
                 {
-                    navigator.InputLocked = false;
-                    accessibility.AnnounceCarouselItem(CurrentGuide?.GuideTitle, CurrentGuide?.TitleClip);
-                });
+                    SetInputLocked(false);
+                    if (accessibility != null && CurrentGuide != null)
+                    {
+                        accessibility.AnnounceCarouselItem(CurrentGuide.GuideTitle, CurrentGuide.TitleClip);
+                    }
+                };
+
+                if (ui != null)
+                    ui.PlayGuideCarousel(CurrentGuide, direction, guideIndex > 0, guideIndex < count - 1, onComplete);
+                else
+                    onComplete();
             }
             else
             {
-                int newIndex = Mathf.Clamp(lessonIndex + direction, 0, lessonDatabase.Count - 1);
+                int count = lessonDatabase != null ? lessonDatabase.Count : 0;
+                if (count == 0) return;
+
+                int newIndex = Mathf.Clamp(lessonIndex + direction, 0, count - 1);
                 if (newIndex == lessonIndex) return;
 
                 lessonIndex = newIndex;
-                navigator.InputLocked = true;
-                ui.PlayLessonCarousel(CurrentLesson, direction, lessonIndex > 0, lessonIndex < lessonDatabase.Count - 1, () =>
+                SetInputLocked(true);
+
+                Action onComplete = () =>
                 {
-                    navigator.InputLocked = false;
-                    accessibility.AnnounceCarouselItem(CurrentLesson?.LessonTitle, CurrentLesson?.TitleClip);
-                });
+                    SetInputLocked(false);
+                    if (accessibility != null && CurrentLesson != null)
+                    {
+                        accessibility.AnnounceCarouselItem(CurrentLesson.LessonTitle, CurrentLesson.TitleClip);
+                    }
+                };
+
+                if (ui != null)
+                    ui.PlayLessonCarousel(CurrentLesson, direction, lessonIndex > 0, lessonIndex < count - 1, onComplete);
+                else
+                    onComplete();
             }
         }
 
         private void HandleEnter()
         {
+            if (state == GameMenuState.LogoutConfirm)
+            {
+                if (confirmInputCooldown <= 0f)
+                {
+                    ConfirmLogout();
+                }
+                return;
+            }
+
             if (state == GameMenuState.MainMenu)
             {
                 switch (selectedRow)
                 {
                     case MenuRowSelection.Guides:
-                        if (CurrentGuide != null)
+                        if (CurrentGuide != null && sceneLoader != null)
+                        {
+                            state = GameMenuState.Loading;
+                            SetInputLocked(true);
                             sceneLoader.LoadGuide(CurrentGuide.SceneName);
+                        }
                         break;
 
                     case MenuRowSelection.Lessons:
-                        if (CurrentLesson == null) return;
+                        if (CurrentLesson == null || lessonPopup == null) return;
                         state = GameMenuState.LessonPopup;
-                        navigator.InputLocked = true;
-                        lessonPopup.Open(CurrentLesson, this, () => navigator.InputLocked = false);
+                        SetInputLocked(true);
+                        lessonPopup.Open(CurrentLesson, this, () => SetInputLocked(false));
                         break;
 
                     case MenuRowSelection.CustomLessons:
@@ -229,11 +372,12 @@ namespace BraillePlay.GameMenu
                 return;
             }
 
-            if (state == GameMenuState.LessonPopup)
+            if (state == GameMenuState.LessonPopup && lessonPopup != null)
+            {
                 lessonPopup.HandleEnter();
+            }
         }
 
-        /// <summary>Mouse/touch click on the button (teachers monitoring the app).</summary>
         private void HandleCustomLessonsClicked()
         {
             if (state != GameMenuState.MainMenu) return;
@@ -242,21 +386,87 @@ namespace BraillePlay.GameMenu
 
         private void OpenCustomLessons()
         {
+            if (sceneLoader == null) return;
+
             state = GameMenuState.Loading;
-            navigator.InputLocked = true;
+            SetInputLocked(true);
             sceneLoader.LoadCustomLessons();
         }
 
         private void HandleBack()
         {
-            if (state != GameMenuState.LessonPopup) return;
+            if (state == GameMenuState.LogoutConfirm)
+            {
+                if (confirmInputCooldown <= 0f)
+                {
+                    CancelLogout();
+                }
+                return;
+            }
 
-            navigator.InputLocked = true;
+            if (state != GameMenuState.LessonPopup || lessonPopup == null) return;
+
+            SetInputLocked(true);
             lessonPopup.Close(this, () =>
             {
                 state = GameMenuState.MainMenu;
-                navigator.InputLocked = false;
+                SetInputLocked(false);
             });
+        }
+
+        public void OpenLogoutConfirm()
+        {
+            if (isLoggingOut || state == GameMenuState.LogoutConfirm) return;
+
+            confirmInputCooldown = 0.25f;
+            state = GameMenuState.LogoutConfirm;
+            SetInputLocked(false);
+            SetLogoutPanelActive(true);
+
+            if (TTSManager.Instance != null && !string.IsNullOrEmpty(logoutPromptMessage))
+            {
+                TTSManager.Instance.Speak(logoutPromptMessage);
+            }
+        }
+
+        public void CancelLogout()
+        {
+            if (state != GameMenuState.LogoutConfirm) return;
+
+            confirmInputCooldown = 0f;
+            SetLogoutPanelActive(false);
+            state = GameMenuState.MainMenu;
+            SetInputLocked(false);
+
+            if (TTSManager.Instance != null && !string.IsNullOrEmpty(logoutCancelledMessage))
+            {
+                TTSManager.Instance.Speak(logoutCancelledMessage);
+            }
+        }
+
+        public void ConfirmLogout()
+        {
+            if (isLoggingOut) return;
+            isLoggingOut = true;
+
+            confirmInputCooldown = 0f;
+            SetLogoutPanelActive(false);
+            state = GameMenuState.Loading;
+            SetInputLocked(true);
+
+            // I-clear dito ang session kung may UserSession / AuthManager ka:
+            // UserSession.Clear();
+
+            if (string.IsNullOrEmpty(loginSceneName))
+            {
+                Debug.LogWarning("[GameMenuManager] loginSceneName is empty.", this);
+                isLoggingOut = false;
+                state = GameMenuState.MainMenu;
+                SetInputLocked(false);
+                return;
+            }
+
+            SceneManager.LoadScene(loginSceneName);
         }
     }
 }
