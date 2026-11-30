@@ -596,7 +596,7 @@ MonoBehaviour:
   spaceKey: 32
   correctKey: 49
   wrongKey: 50
-  audioSource: {fileID: 284635517}
+  audioSource: {fileID: 0}
   dot1Sfx: {fileID: 8300000, guid: 0797e54434a89144b924840ca19dd5f5, type: 3}
   dot2Sfx: {fileID: 8300000, guid: 0797e54434a89144b924840ca19dd5f5, type: 3}
   dot3Sfx: {fileID: 8300000, guid: 0797e54434a89144b924840ca19dd5f5, type: 3}
