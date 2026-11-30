@@ -582,9 +582,9 @@ MonoBehaviour:
   dot5Key: 100
   dot6Key: 115
   upKey: 273
-  downKey: 274
+  downKey: 275
   leftKey: 276
-  rightKey: 275
+  rightKey: 274
   pauseKey: 112
   backKey: 27
   repeatKey: 114

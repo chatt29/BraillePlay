@@ -203,6 +203,7 @@ public class CustomQuizManager : MonoBehaviour
 
             // YOUR GAME'S LOGGED-IN STUDENT NUMBER GOES HERE (see note below)
             string studentId = PlayerPrefs.GetString("StudentID", "");
+            string lessonId = PlayerPrefs.GetString("StudentID", "");
 
             Task saveTask = CustomProgressSaver.Save(
                 studentId, lessonId, lessonTitle, teacherId, score, questions.Count);
