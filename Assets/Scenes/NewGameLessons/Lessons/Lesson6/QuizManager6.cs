@@ -50,7 +50,7 @@ public class QuizManager6 : MonoBehaviour
     [Header("Back To Main Menu & Long-Press")]
     [Tooltip("Only used if no QuizResultReporter is assigned. Must be added in File > Build Settings.")]
     public string mainMenuSceneName = "GameMenu";
-    [Tooltip("Optional cue, e.g. 'Going back to the main menu.' Played only when Back is pressed at the end of the quiz.")]
+    [Tooltip("Optional cue, e.g. 'Going back to the main menu.' Played only when Back is pressed.")]
     public AudioClip backToMenuAudio;
     public KeyCode backKey = KeyCode.Backspace;
     public float longPressDuration = 1.5f;
@@ -178,6 +178,9 @@ public class QuizManager6 : MonoBehaviour
     {
         if (lessonController == null)
             lessonController = GetComponent<LessonController6WithBack>();
+
+        if (voiceAudioSource == null && lessonController != null && lessonController.voiceAudioSource != null)
+            voiceAudioSource = lessonController.voiceAudioSource;
     }
 
     private void OnEnable()
@@ -364,6 +367,8 @@ public class QuizManager6 : MonoBehaviour
         waitingForRepeatChoice = false;
         waitingForRepeatConfirmation = false;
         waitingForQuizAnswer = false;
+        backHeld = false;
+        longPressTriggered = false;
         lessonActive = false;
         SetStopConfirmPanelActive(false);
 
@@ -383,6 +388,8 @@ public class QuizManager6 : MonoBehaviour
         waitingForRepeatChoice = false;
         waitingForRepeatConfirmation = false;
         waitingForQuizAnswer = false;
+        backHeld = false;
+        longPressTriggered = false;
         lessonActive = false;
         SetStopConfirmPanelActive(false);
 
@@ -419,14 +426,14 @@ public class QuizManager6 : MonoBehaviour
             float elapsed = 0f;
             while (elapsed < stayLessonAudio.length && !waitingForStopConfirmation && !returningToMenu)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
         }
         else if (TTSManager.Instance != null && !string.IsNullOrEmpty(stayOnLessonMessage))
         {
             TTSManager.Instance.Speak(stayOnLessonMessage);
-            yield return new WaitForSeconds(1.2f);
+            yield return new WaitForSecondsRealtime(1.2f);
         }
 
         if (waitingForStopConfirmation || returningToMenu)
@@ -568,6 +575,8 @@ public class QuizManager6 : MonoBehaviour
         returningToMenu = false;
         waitingForStopConfirmation = false;
         waitingForRepeatChoice = false;
+        waitingForRepeatConfirmation = false;
+        waitingForQuizAnswer = false;
         SetStopConfirmPanelActive(false);
 
         ResetQuizScore();
@@ -643,6 +652,9 @@ public class QuizManager6 : MonoBehaviour
 
         if (lessons == null || index < 0 || index >= lessons.Count)
         {
+            if (logDebug)
+                Debug.Log($"[QuizManager6] No more lessons at index={index} (lessonsCount={(lessons != null ? lessons.Count : -1)}). Finalizing quiz.");
+
             RunFlow(FinalizeQuizCompletion());
             return;
         }
@@ -666,32 +678,32 @@ public class QuizManager6 : MonoBehaviour
     private IEnumerator PlayLessonFromBeginning(LessonController6WithBack.BrailleLesson lesson)
     {
         yield return ShowPromptMessage(lesson);
-        yield return new WaitForSeconds(delayAfterVoice);
+        yield return WaitUnscaled(delayAfterVoice);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
         yield return PlayStorySection(lesson);
-        yield return new WaitForSeconds(delayAfterVoice);
+        yield return WaitUnscaled(delayAfterVoice);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
         if (welcomeAudio != null)
         {
-            yield return PlayVoiceClip(welcomeAudio, noAudioFallbackDelay);
-            yield return new WaitForSeconds(delayAfterVoice);
-        }
+            yield return PlayVoiceLine(lessonController != null ? lessonController.welcomeMessage : null, welcomeAudio, noAudioFallbackDelay);
+            yield return WaitUnscaled(delayAfterVoice);
 
-        if (returningToMenu || waitingForStopConfirmation)
-            yield break;
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+        }
 
         yield return AskQuizQuestion(currentQuestionIndex);
     }
 
     private IEnumerator ShowPromptMessage(LessonController6WithBack.BrailleLesson lesson)
     {
-        yield return PlayVoiceClipSequence(noAudioFallbackDelay, lesson.introAudio, lesson.instructionAudio);
+        yield return PlayVoiceLineSequence(lesson.promptMessage, noAudioFallbackDelay, lesson.introAudio, lesson.instructionAudio);
     }
 
     private IEnumerator PlayStorySection(LessonController6WithBack.BrailleLesson lesson)
@@ -708,8 +720,8 @@ public class QuizManager6 : MonoBehaviour
             if (line == null) continue;
             if (string.IsNullOrWhiteSpace(line.storyText) && line.storyAudio == null) continue;
 
-            yield return PlayVoiceClip(line.storyAudio, noAudioFallbackDelay);
-            yield return new WaitForSeconds(pause);
+            yield return PlayVoiceLine(line.storyText, line.storyAudio, line.storyAudio != null ? noAudioFallbackDelay : 0f);
+            yield return WaitUnscaled(pause);
         }
     }
 
@@ -725,14 +737,18 @@ public class QuizManager6 : MonoBehaviour
 
         if (questions == null || questionIndex < 0 || questionIndex >= questions.Count)
         {
-            if (genericCompletedAudio != null)
-            {
-                yield return PlayVoiceClip(genericCompletedAudio, noAudioFallbackDelay);
-                yield return new WaitForSeconds(delayAfterVoice);
-            }
+            AudioClip completedClip = genericCompletedAudio != null
+                ? genericCompletedAudio
+                : (lessonController != null ? lessonController.genericCompletedAudio : null);
 
-            if (returningToMenu || waitingForStopConfirmation)
-                yield break;
+            if (completedClip != null)
+            {
+                yield return PlayVoiceLine(lessonController != null ? lessonController.completedMessage : null, completedClip, noAudioFallbackDelay);
+                yield return WaitUnscaled(delayAfterVoice);
+
+                if (returningToMenu || waitingForStopConfirmation)
+                    yield break;
+            }
 
             StartLesson(currentLessonIndex + 1);
             yield break;
@@ -743,31 +759,28 @@ public class QuizManager6 : MonoBehaviour
 
         if (isRepeat && repeatedQuestionAudio != null)
         {
-            yield return PlayVoiceClip(repeatedQuestionAudio, noAudioFallbackDelay);
-            yield return new WaitForSeconds(delayAfterVoice);
-        }
+            yield return PlayVoiceLine(null, repeatedQuestionAudio, noAudioFallbackDelay);
+            yield return WaitUnscaled(delayAfterVoice);
 
-        if (returningToMenu || waitingForStopConfirmation)
-            yield break;
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+        }
 
         if (question.soundEffectAudio != null && voiceAudioSource != null)
         {
-            yield return PlayVoiceClip(question.soundEffectAudio, 0f);
-            yield return new WaitForSeconds(delayAfterVoice);
+            yield return PlayVoiceLine(null, question.soundEffectAudio, 0f);
+            yield return WaitUnscaled(delayAfterVoice);
+
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
         }
 
-        if (returningToMenu || waitingForStopConfirmation)
-            yield break;
-
         waitingForQuizAnswer = true;
-        yield return PlayVoiceClip(question.questionAudio, noAudioFallbackDelay);
+        yield return PlayVoiceLine(question.questionText, question.questionAudio, noAudioFallbackDelay);
     }
 
     private void HandleBrailleChordSubmitted(string submittedPattern)
     {
-        if (logDebug)
-            Debug.Log($"[QuizManager6] chord={submittedPattern} lessonActive={lessonActive} sceneFinished={sceneFinished} waitingForQuizAnswer={waitingForQuizAnswer} waitingForRepeatConfirmation={waitingForRepeatConfirmation} waitingForRepeatChoice={waitingForRepeatChoice}");
-
         if (!lessonActive || sceneFinished || waitingForRepeatChoice || waitingForRepeatConfirmation || waitingForStopConfirmation || returningToMenu)
             return;
 
@@ -777,7 +790,7 @@ public class QuizManager6 : MonoBehaviour
 
     private void HandleQuizAnswer(string pattern)
     {
-        if (!waitingForQuizAnswer) return;
+        if (!waitingForQuizAnswer || waitingForStopConfirmation || returningToMenu) return;
 
         AnswerChoice userAnswer;
 
@@ -810,8 +823,9 @@ public class QuizManager6 : MonoBehaviour
         SaveHighScoreIfNeeded();
 
         AudioClip clip = question.successAudio != null ? question.successAudio : genericCorrectAudio;
-        yield return PlayVoiceClip(clip, noAudioFallbackDelay);
-        yield return new WaitForSeconds(delayAfterCorrect);
+
+        yield return PlayVoiceLine(question.successMessage, clip, clip != null ? noAudioFallbackDelay : 0f);
+        yield return WaitUnscaled(delayAfterCorrect);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
@@ -822,28 +836,37 @@ public class QuizManager6 : MonoBehaviour
 
     private IEnumerator HandleWrongAnswer(QuizQuestion question)
     {
-        yield return PlayVoiceClip(genericTryAgainAudio, noAudioFallbackDelay);
-        yield return new WaitForSeconds(delayAfterVoice);
+        yield return PlayVoiceLine(question.wrongMessage, genericTryAgainAudio, genericTryAgainAudio != null ? noAudioFallbackDelay : 0f);
+        yield return WaitUnscaled(delayAfterVoice);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
         if (currentMistakeCount >= mistakesBeforeSupport)
         {
-            AudioClip supportClip = question.supportAudio != null ? question.supportAudio : currentLesson.supportAudio;
+            string supportMsg = !string.IsNullOrWhiteSpace(question.supportMessage)
+                ? question.supportMessage
+                : (currentLesson != null ? currentLesson.supportMessage : null);
 
-            yield return PlayVoiceClip(supportClip, noAudioFallbackDelay);
-            yield return new WaitForSeconds(delayAfterVoice);
+            AudioClip supportClip = question.supportAudio != null
+                ? question.supportAudio
+                : (currentLesson != null ? currentLesson.supportAudio : null);
 
-            if (returningToMenu || waitingForStopConfirmation)
-                yield break;
+            if (supportClip != null || !string.IsNullOrWhiteSpace(supportMsg))
+            {
+                yield return PlayVoiceLine(supportMsg, supportClip, supportClip != null ? noAudioFallbackDelay : 0f);
+                yield return WaitUnscaled(delayAfterVoice);
+
+                if (returningToMenu || waitingForStopConfirmation)
+                    yield break;
+            }
 
             if (resetMistakesAfterSupport)
                 currentMistakeCount = 0;
         }
 
         waitingForRepeatConfirmation = true;
-        yield return PlayVoiceClip(repeatStoryPromptAudio, noAudioFallbackDelay);
+        yield return PlayVoiceLine(null, repeatStoryPromptAudio, repeatStoryPromptAudio != null ? noAudioFallbackDelay : 0f);
     }
 
     private void HandleRepeat()
@@ -858,8 +881,8 @@ public class QuizManager6 : MonoBehaviour
             return;
         }
 
-        if (!lessonActive || sceneFinished) return;
-        if (currentLesson == null) return;
+        if (!lessonActive || sceneFinished || currentLesson == null)
+            return;
 
         waitingForQuizAnswer = false;
         waitingForRepeatConfirmation = true;
@@ -869,12 +892,12 @@ public class QuizManager6 : MonoBehaviour
     private IEnumerator RepeatStoryThenConfirm()
     {
         yield return PlayStorySection(currentLesson);
-        yield return new WaitForSeconds(delayAfterVoice);
+        yield return WaitUnscaled(delayAfterVoice);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
-        yield return PlayVoiceClip(repeatQuestionConfirmAudio, noAudioFallbackDelay);
+        yield return PlayVoiceLine(null, repeatQuestionConfirmAudio, repeatQuestionConfirmAudio != null ? noAudioFallbackDelay : 0f);
     }
 
     private void HandleNext()
@@ -897,8 +920,8 @@ public class QuizManager6 : MonoBehaviour
             return;
         }
 
-        if (!lessonActive || sceneFinished) return;
-        if (!waitingForRepeatConfirmation) return;
+        if (!lessonActive || sceneFinished || !waitingForRepeatConfirmation)
+            return;
 
         waitingForRepeatConfirmation = false;
         RunFlow(AskQuizQuestion(currentQuestionIndex, true));
@@ -931,14 +954,18 @@ public class QuizManager6 : MonoBehaviour
             ? finalCompletedAudio
             : (lessonController != null ? lessonController.genericCompletedAudio : null);
 
-        yield return PlayVoiceClip(completedClip, noAudioFallbackDelay);
-        yield return new WaitForSeconds(delayAfterVoice);
+        string completedMsg = lessonController != null ? lessonController.completedMessage : null;
+
+        yield return PlayVoiceLine(completedMsg, completedClip, noAudioFallbackDelay);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
+        if (logDebug)
+            Debug.Log($"[QuizManager6] Your score is {totalScore}, while your highest score is {highScore}.");
+
         yield return PlayFinalScoreAudio();
-        yield return new WaitForSeconds(delayAfterVoice);
+        yield return WaitUnscaled(delayAfterVoice);
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
@@ -947,8 +974,10 @@ public class QuizManager6 : MonoBehaviour
             ? endRepeatQuestionAudio
             : (lessonController != null ? lessonController.repeatQuestionAudio : null);
 
+        string repeatMsg = lessonController != null ? lessonController.repeatQuestionMessage : null;
+
         waitingForRepeatChoice = true;
-        yield return PlayVoiceClip(repeatClip, noAudioFallbackDelay);
+        yield return PlayVoiceLine(repeatMsg, repeatClip, noAudioFallbackDelay);
 
         while (waitingForRepeatChoice && !returningToMenu && !waitingForStopConfirmation)
             yield return null;
@@ -958,8 +987,22 @@ public class QuizManager6 : MonoBehaviour
     {
         StopAllAudioSourcesInScene();
 
-        if (backToMenuAudio != null)
-            yield return PlayVoiceClip(backToMenuAudio, 0f);
+        if (backToMenuAudio != null && voiceAudioSource != null)
+        {
+            voiceAudioSource.clip = backToMenuAudio;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+
+            float grace = 0f;
+            while (!voiceAudioSource.isPlaying && grace < 1f)
+            {
+                grace += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            while (voiceAudioSource.isPlaying)
+                yield return null;
+        }
 
         ReturnToMenu();
     }
@@ -971,7 +1014,8 @@ public class QuizManager6 : MonoBehaviour
         if (resultReporter == null)
             resultReporter = FindFirstObjectByType<QuizResultReporter>();
 
-        Debug.Log($"[QuizManager6] ReturnToMenu called. resultReporter assigned={resultReporter != null}, score={totalScore}");
+        if (logDebug)
+            Debug.Log($"[QuizManager6] ReturnToMenu called. resultReporter assigned={resultReporter != null}, score={totalScore}");
 
         if (resultReporter != null)
         {
@@ -991,58 +1035,121 @@ public class QuizManager6 : MonoBehaviour
         AudioClip finalScoreClip = GetNumberAudio(totalScore);
         AudioClip highScoreClip = GetNumberAudio(highScore);
 
-        yield return PlayVoiceClip(yourScoreIsAudio, 0f);
+        if (yourScoreIsAudio != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = yourScoreIsAudio;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+                yield return null;
+        }
+
         if (returningToMenu || waitingForStopConfirmation) yield break;
 
-        yield return PlayVoiceClip(finalScoreClip, 0f);
+        if (finalScoreClip != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = finalScoreClip;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+                yield return null;
+        }
+
         if (returningToMenu || waitingForStopConfirmation) yield break;
 
-        yield return PlayVoiceClip(whileYourHighestScoreIsAudio, 0f);
+        if (whileYourHighestScoreIsAudio != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = whileYourHighestScoreIsAudio;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+                yield return null;
+        }
+
         if (returningToMenu || waitingForStopConfirmation) yield break;
 
-        yield return PlayVoiceClip(highScoreClip, 0f);
+        if (highScoreClip != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = highScoreClip;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+                yield return null;
+        }
     }
 
     private AudioClip GetNumberAudio(int number)
     {
-        if (numberAudios == null || numberAudios.Count == 0 || number < 0 || number >= numberAudios.Count) return null;
+        if (numberAudios == null || numberAudios.Count == 0) return null;
+        if (number < 0 || number >= numberAudios.Count) return null;
         return numberAudios[number];
     }
 
-    private IEnumerator PlayVoiceClip(AudioClip clip, float fallbackWait)
+    private IEnumerator WaitUnscaled(float duration)
+    {
+        if (duration <= 0f)
+            yield break;
+
+        float elapsed = 0f;
+        while (elapsed < duration && !returningToMenu && !waitingForStopConfirmation)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+    }
+
+    private IEnumerator PlayVoiceLine(string debugMessage, AudioClip clip, float fallbackWait)
     {
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
-        if (clip != null && voiceAudioSource != null)
-        {
-            voiceAudioSource.Stop();
-            voiceAudioSource.loop = false;
-            voiceAudioSource.clip = clip;
-            voiceAudioSource.time = 0f;
-            voiceAudioSource.Play();
+        if (logDebug && !string.IsNullOrEmpty(debugMessage))
+            Debug.Log($"[Quiz6 VO] {debugMessage}");
 
-            float grace = 0f;
-            while (!voiceAudioSource.isPlaying && grace < 1f && !waitingForStopConfirmation && !returningToMenu)
+        if (voiceAudioSource != null && (clip != null || voiceAudioSource.isPlaying))
+        {
+            if (clip != null)
             {
-                grace += Time.unscaledDeltaTime;
-                yield return null;
+                voiceAudioSource.Stop();
+                voiceAudioSource.loop = false;
+                voiceAudioSource.clip = clip;
+                voiceAudioSource.time = 0f;
+                voiceAudioSource.Play();
+
+                float grace = 0f;
+                while (!voiceAudioSource.isPlaying && grace < 1f && !waitingForStopConfirmation && !returningToMenu)
+                {
+                    grace += Time.unscaledDeltaTime;
+                    yield return null;
+                }
             }
 
             while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+            {
                 yield return null;
+            }
         }
-        else
+        else if (fallbackWait > 0f)
         {
-            yield return new WaitForSeconds(fallbackWait);
+            yield return WaitUnscaled(fallbackWait);
         }
     }
 
-    private IEnumerator PlayVoiceClipSequence(float fallbackWait, params AudioClip[] clips)
+    private IEnumerator PlayVoiceLineSequence(string debugMessage, float fallbackWait, params AudioClip[] clips)
     {
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
+        if (logDebug && !string.IsNullOrEmpty(debugMessage))
+            Debug.Log($"[Quiz6 VO] {debugMessage}");
+
         bool playedAny = false;
 
-        if (clips != null)
+        if (voiceAudioSource != null)
         {
             foreach (AudioClip clip in clips)
             {
@@ -1050,13 +1157,29 @@ public class QuizManager6 : MonoBehaviour
                     yield break;
 
                 if (clip == null) continue;
-
                 playedAny = true;
-                yield return PlayVoiceClip(clip, fallbackWait);
+
+                voiceAudioSource.Stop();
+                voiceAudioSource.loop = false;
+                voiceAudioSource.clip = clip;
+                voiceAudioSource.time = 0f;
+                voiceAudioSource.Play();
+
+                float grace = 0f;
+                while (!voiceAudioSource.isPlaying && grace < 1f && !waitingForStopConfirmation && !returningToMenu)
+                {
+                    grace += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+
+                while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
+                {
+                    yield return null;
+                }
             }
         }
 
-        if (!playedAny && !returningToMenu && !waitingForStopConfirmation)
-            yield return new WaitForSeconds(fallbackWait);
+        if (!playedAny && !returningToMenu && !waitingForStopConfirmation && fallbackWait > 0f)
+            yield return WaitUnscaled(fallbackWait);
     }
 }
