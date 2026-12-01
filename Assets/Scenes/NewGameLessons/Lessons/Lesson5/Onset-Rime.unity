@@ -276,6 +276,7 @@ GameObject:
   - component: {fileID: 719558638}
   - component: {fileID: 719558640}
   - component: {fileID: 719558639}
+  - component: {fileID: 719558641}
   m_Layer: 0
   m_Name: LessonManager
   m_TagString: Untagged
@@ -437,11 +438,52 @@ MonoBehaviour:
   highScoreKey: BrailleOnsetRimeHighScore
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
   delayAfterCorrect: 0.75
   mistakesBeforeSupport: 3
   resetMistakesAfterSupport: 1
+  logDebug: 1
+--- !u!114 &719558641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 719558637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a782f29e159337d4aa2dcfb715c1a86d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController5WithBack
+  quizManager: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  endOfLessonAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
+  endOfLessonPromptMessage: You have completed the lesson. Press Space to begin the
+    Quiz, or press R to rewatch the lesson.
+  lessonPages: []
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 2
   logDebug: 1
 --- !u!1 &725868522
 GameObject:

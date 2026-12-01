@@ -368,6 +368,7 @@ GameObject:
   - component: {fileID: 1586095484}
   - component: {fileID: 1586095486}
   - component: {fileID: 1586095485}
+  - component: {fileID: 1586095487}
   m_Layer: 5
   m_Name: RhymingWordsManager
   m_TagString: Untagged
@@ -616,6 +617,16 @@ MonoBehaviour:
   yourScoreIsAudio: {fileID: 0}
   whileYourHighestScoreIsAudio: {fileID: 0}
   numberAudios: []
+  mainMenuSceneName: GameMenu
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   quizQuestions: []
   fixedScore: 100
   deductionPerMistake: 1
@@ -646,6 +657,38 @@ MonoBehaviour:
   endOfLessonAudio: {fileID: 0}
   endOfLessonPromptMessage: You have completed the lesson. Press Space to begin the
     Quiz, or press R to listen to the lesson again.
+  lessonPages: []
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 2
+  logDebug: 1
+--- !u!114 &1586095487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4791726518af1e44a9be5c05c85ae058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RhymeLessonManagerWithBack
+  quizManager: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  endOfLessonAudio: {fileID: 0}
+  endOfLessonPromptMessage: You have completed the lesson. Press Space to begin the
+    Quiz, or press R to listen to the lesson again.
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   lessonPages: []
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2

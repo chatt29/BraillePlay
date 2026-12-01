@@ -885,6 +885,7 @@ GameObject:
   - component: {fileID: 1586095484}
   - component: {fileID: 1586095487}
   - component: {fileID: 1586095486}
+  - component: {fileID: 1586095488}
   m_Layer: 5
   m_Name: Lesson6Manager
   m_TagString: Untagged
@@ -1124,10 +1125,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7c43144e873c9147b2badad51f026f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuizManager6
-  lessonManager: {fileID: 1586095487}
+  lessonController: {fileID: 0}
   resultReporter: {fileID: 1430714901}
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   useManagerQuestions: 1
   questionSet:
   - questionText: 
@@ -1361,6 +1371,45 @@ MonoBehaviour:
     questions: []
     supportMessage: 
     supportAudio: {fileID: 0}
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 2
+  delayBetweenStoryLines: 0.5
+  logDebug: 1
+--- !u!114 &1586095488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fdb2eb450df99141995aefc233f51ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController6WithBack
+  quizManager: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  genericCompletedAudio: {fileID: 0}
+  repeatQuestionAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
+  introLessonPages: []
+  delayBetweenIntroPages: 0.5
+  welcomeMessage: Welcome to Braille Sounds Around!
+  letsLearnMessage: Let's identify some sounds.
+  completedMessage: Great job! You finished the lesson.
+  repeatQuestionMessage: You finished the lesson. Do you want to repeat again? Press
+    R to repeat or Next to finish.
+  lessons: []
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
   delayBetweenStoryLines: 0.5

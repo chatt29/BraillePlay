@@ -3,34 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Handles the quiz portion of the scene: for each lesson it plays the
-/// prompt and the story, then asks the multiple choice questions, judges
-/// Braille chord answers (Dot 1 = A, Dot 2 = B, Dot 3 = C), tracks the score
-/// and reports the result back to the game menu. Audio-only.
-///
-/// LessonManager6 calls StartQuiz(0) once the intro is done; from that point
-/// this script owns the rest of the flow. The lesson data (story lines and
-/// the "lessons" list) is read from LessonManager6.
-///
-/// Flow (same shape as QuizController1):
-///   1. For each lesson: prompt, story, then the questions.
-///   2. Correct -> success audio, next question.
-///      Wrong -> try-again audio, support audio after N mistakes, then ask
-///      whether to repeat the story (Repeat = replay the story, Next = re-ask).
-///   3. After the last lesson: completed audio, score + high score, THEN the
-///      repeat-question audio. The learner decides:
-///        Repeat -> reset the score and play the quiz again
-///        Next   -> report the score and return to the main menu
-///        Back   -> same as Next, with an optional confirmation cue first
-/// </summary>
 public class QuizManager6 : MonoBehaviour
 {
     public enum AnswerChoice { A, B, C }
-
-    // -------------------------------------------------------------------------
-    // Quiz Question (3 choices: A, B, C - answered via Braille input)
-    // -------------------------------------------------------------------------
 
     [Serializable]
     public class QuizQuestion
@@ -65,26 +40,26 @@ public class QuizManager6 : MonoBehaviour
         public AudioClip supportAudio;
     }
 
-    // -------------------------------------------------------------------------
-    // Lesson Data Link
-    // -------------------------------------------------------------------------
-
     [Header("Lesson Data")]
-    [Tooltip("Assign the LessonManager6 that holds the lessons list. If left empty, Awake() will try GetComponent<LessonManager6>() on this same GameObject.")]
-    public LessonManager6 lessonManager;
+    [Tooltip("Assign the LessonController6WithBack that holds the lessons list. If left empty, Awake() will try GetComponent<LessonController6WithBack>() on this same GameObject.")]
+    public LessonController6WithBack lessonController;
 
     [Header("Quiz Result Reporting")]
     public QuizResultReporter resultReporter;
 
-    [Header("Back To Main Menu")]
+    [Header("Back To Main Menu & Long-Press")]
     [Tooltip("Only used if no QuizResultReporter is assigned. Must be added in File > Build Settings.")]
     public string mainMenuSceneName = "GameMenu";
     [Tooltip("Optional cue, e.g. 'Going back to the main menu.' Played only when Back is pressed at the end of the quiz.")]
     public AudioClip backToMenuAudio;
-
-    // -------------------------------------------------------------------------
-    // Questions 1-5 (audio + correct answer set directly on this manager)
-    // -------------------------------------------------------------------------
+    public KeyCode backKey = KeyCode.Backspace;
+    public float longPressDuration = 1.5f;
+    public GameObject stopLessonConfirmPanel;
+    public AudioClip stopLessonPromptAudio;
+    public AudioClip stayLessonAudio;
+    public string stopLessonPromptMessage = "Do you want to stop the lesson? Press Enter for yes to go back to game menu, or Escape for no to stay on lesson.";
+    public string stayOnLessonMessage = "Staying on lesson.";
+    public float confirmInputCooldown = 0.25f;
 
     [Header("Questions 1-5")]
     [Tooltip("If ON and the list below has entries, these questions are used instead of the lesson's own question list.")]
@@ -93,14 +68,13 @@ public class QuizManager6 : MonoBehaviour
     [Tooltip("Element 0 = Question 1 ... Element 4 = Question 5. Assign each Question Audio and pick the Correct Answer.")]
     public List<QuizQuestion> questionSet = new List<QuizQuestion>
     {
-        new QuizQuestion { correctAnswer = AnswerChoice.C }, // Question 1 -> C
-        new QuizQuestion { correctAnswer = AnswerChoice.A }, // Question 2 (set in Inspector)
-        new QuizQuestion { correctAnswer = AnswerChoice.A }, // Question 3 (set in Inspector)
-        new QuizQuestion { correctAnswer = AnswerChoice.A }, // Question 4 (set in Inspector)
-        new QuizQuestion { correctAnswer = AnswerChoice.A }  // Question 5 (set in Inspector)
+        new QuizQuestion { correctAnswer = AnswerChoice.C },
+        new QuizQuestion { correctAnswer = AnswerChoice.A },
+        new QuizQuestion { correctAnswer = AnswerChoice.A },
+        new QuizQuestion { correctAnswer = AnswerChoice.A },
+        new QuizQuestion { correctAnswer = AnswerChoice.A }
     };
 
-    /// <summary>The question list actually in use: this manager's set, or the lesson's list as a fallback.</summary>
     private List<QuizQuestion> ActiveQuestions
     {
         get
@@ -112,12 +86,8 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Audio
-    // -------------------------------------------------------------------------
-
     [Header("Audio")]
-    [Tooltip("Shared AudioSource. Must be the SAME AudioSource assigned on LessonManager6 so voice lines never overlap.")]
+    [Tooltip("Shared AudioSource. Must be the SAME AudioSource assigned on LessonController6WithBack so voice lines never overlap.")]
     public AudioSource voiceAudioSource;
 
     public AudioClip genericCorrectAudio;
@@ -133,7 +103,7 @@ public class QuizManager6 : MonoBehaviour
     [Tooltip("Played before a question is asked again (after the player presses Next following a wrong answer or story replay).")]
     public AudioClip repeatedQuestionAudio;
 
-    [Header("End Of Quiz (falls back to the clips on LessonManager6 if left empty)")]
+    [Header("End Of Quiz (falls back to the clips on LessonController6WithBack if left empty)")]
     [Tooltip("Played after the last lesson, before the score.")]
     public AudioClip finalCompletedAudio;
     [Tooltip("Played after the score: 'Press Repeat to play again or Next to finish.'")]
@@ -146,18 +116,10 @@ public class QuizManager6 : MonoBehaviour
     [Header("Number Audios 0-100")]
     public List<AudioClip> numberAudios = new List<AudioClip>();
 
-    // -------------------------------------------------------------------------
-    // Score Settings
-    // -------------------------------------------------------------------------
-
     [Header("Score Settings")]
     public int fixedScore = 100;
     public int deductionPerMistake = 1;
     public string highScoreKey = "BrailleSoundsAroundHighScore";
-
-    // -------------------------------------------------------------------------
-    // Support / Repeat Settings
-    // -------------------------------------------------------------------------
 
     [Header("Support Settings")]
     public bool resetMistakesAfterSupport = true;
@@ -179,11 +141,7 @@ public class QuizManager6 : MonoBehaviour
     [Header("Debug")]
     public bool logDebug = true;
 
-    // -------------------------------------------------------------------------
-    // Private State
-    // -------------------------------------------------------------------------
-
-    private LessonManager6.BrailleLesson currentLesson;
+    private LessonController6WithBack.BrailleLesson currentLesson;
     private int currentLessonIndex = -1;
     private int currentQuestionIndex = -1;
     private int currentMistakeCount = 0;
@@ -194,28 +152,32 @@ public class QuizManager6 : MonoBehaviour
     private bool lessonActive = false;
     private bool sceneFinished = false;
     private bool waitingForQuizAnswer = false;
-
-    // True while waiting for the player to choose Repeat (replay the story)
-    // or Next (continue) - either after a wrong answer, or after replaying
-    // the story via the mid-lesson Repeat button.
     private bool waitingForRepeatConfirmation = false;
+    private bool waitingForRepeatChoice = false;
+    private bool waitingForStopConfirmation = false;
+    private bool returningToMenu = false;
+    private bool subscribedToBackDetector = false;
+    private float confirmCooldownTimer = 0f;
 
-    private bool waitingForRepeatChoice = false;   // end-of-quiz: Repeat, Next or Back
-    private bool returningToMenu = false;          // guards against Next/Back/Repeat firing twice
+    private float backHoldTimer = 0f;
+    private bool backHeld = false;
+    private bool longPressTriggered = false;
+
+    private AudioClip interruptedVoiceClip = null;
+    private float interruptedVoiceTime = 0f;
+    private bool wasVoicePlayingBeforePrompt = false;
 
     private Coroutine flowRoutine;
+    private Coroutine resumeStayRoutine;
+    private readonly List<AudioSource> pausedSources = new List<AudioSource>();
 
     public int TotalScore => totalScore;
     public int HighScore => highScore;
 
-    // -------------------------------------------------------------------------
-    // Unity Events
-    // -------------------------------------------------------------------------
-
     private void Awake()
     {
-        if (lessonManager == null)
-            lessonManager = GetComponent<LessonManager6>();
+        if (lessonController == null)
+            lessonController = GetComponent<LessonController6WithBack>();
     }
 
     private void OnEnable()
@@ -224,6 +186,10 @@ public class QuizManager6 : MonoBehaviour
         BrailleMapping.OnRepeat += HandleRepeat;
         BrailleMapping.OnYesOrNext += HandleNext;
         BrailleMapping.OnBack += HandleBack;
+        BrailleMapping.OnSubmit += HandleConfirmYesEvent;
+        BrailleMapping.OnDeleteOrNo += HandleNoEvent;
+
+        TrySubscribeBackDetector();
     }
 
     private void OnDisable()
@@ -232,37 +198,381 @@ public class QuizManager6 : MonoBehaviour
         BrailleMapping.OnRepeat -= HandleRepeat;
         BrailleMapping.OnYesOrNext -= HandleNext;
         BrailleMapping.OnBack -= HandleBack;
+        BrailleMapping.OnSubmit -= HandleConfirmYesEvent;
+        BrailleMapping.OnDeleteOrNo -= HandleNoEvent;
+
+        UnsubscribeBackDetector();
     }
 
-    // -------------------------------------------------------------------------
-    // Entry Point (called by LessonManager6)
-    // -------------------------------------------------------------------------
+    private void TrySubscribeBackDetector()
+    {
+        if (subscribedToBackDetector)
+            return;
 
-    /// <summary>
-    /// Called by LessonManager6 once the intro is finished.
-    /// Resets the score and begins the quiz at the given lesson index.
-    /// </summary>
+        if (LongPressBackDetector.Instance != null)
+        {
+            LongPressBackDetector.Instance.OnLongPressBack += HandleLongPressBack;
+            subscribedToBackDetector = true;
+        }
+    }
+
+    private void UnsubscribeBackDetector()
+    {
+        if (!subscribedToBackDetector)
+            return;
+
+        if (LongPressBackDetector.Instance != null)
+        {
+            LongPressBackDetector.Instance.OnLongPressBack -= HandleLongPressBack;
+        }
+
+        subscribedToBackDetector = false;
+    }
+
+    private void Start()
+    {
+        TrySubscribeBackDetector();
+        SetStopConfirmPanelActive(false);
+    }
+
+    private void Update()
+    {
+        TrySubscribeBackDetector();
+
+        if (returningToMenu)
+            return;
+
+        if (confirmCooldownTimer > 0f)
+        {
+            confirmCooldownTimer -= Time.unscaledDeltaTime;
+        }
+
+        if (waitingForStopConfirmation)
+        {
+            HandleStopConfirmationInput();
+            return;
+        }
+
+        HandleBackKeyHold();
+    }
+
+    private void HandleBackKeyHold()
+    {
+        if (Input.GetKeyDown(backKey))
+        {
+            backHeld = true;
+            backHoldTimer = 0f;
+            longPressTriggered = false;
+            CaptureAndPauseVoice();
+            PauseOtherAudioSourcesInScene();
+        }
+
+        if (Input.GetKey(backKey))
+        {
+            PauseOtherAudioSourcesInScene();
+
+            if (backHeld)
+            {
+                backHoldTimer += Time.unscaledDeltaTime;
+
+                if (!longPressTriggered && backHoldTimer >= longPressDuration)
+                {
+                    longPressTriggered = true;
+                    RequestStopLessonConfirmation();
+                }
+            }
+        }
+
+        if (Input.GetKeyUp(backKey))
+        {
+            bool wasLongPress = longPressTriggered;
+
+            backHeld = false;
+            backHoldTimer = 0f;
+            longPressTriggered = false;
+
+            if (!wasLongPress && !waitingForStopConfirmation)
+            {
+                UnpausePausedAudioSources();
+                ResumeInterruptedVoiceIfAny();
+            }
+        }
+    }
+
+    private void HandleStopConfirmationInput()
+    {
+        if (confirmCooldownTimer > 0f)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            ConfirmStopLessonAndGoToMenu();
+        }
+        else if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            CancelStopLessonStay();
+        }
+    }
+
+    private void HandleConfirmYesEvent()
+    {
+        if (returningToMenu || !waitingForStopConfirmation || confirmCooldownTimer > 0f)
+            return;
+
+        ConfirmStopLessonAndGoToMenu();
+    }
+
+    private void HandleNoEvent()
+    {
+        if (returningToMenu || !waitingForStopConfirmation || confirmCooldownTimer > 0f)
+            return;
+
+        CancelStopLessonStay();
+    }
+
+    private void HandleLongPressBack()
+    {
+        RequestStopLessonConfirmation();
+    }
+
+    public void RequestStopLessonConfirmation()
+    {
+        if (returningToMenu || waitingForStopConfirmation)
+            return;
+
+        waitingForStopConfirmation = true;
+        confirmCooldownTimer = Mathf.Max(0.05f, confirmInputCooldown);
+
+        if (logDebug)
+            Debug.Log($"[QuizManager6] {stopLessonPromptMessage}");
+
+        StopResumeStayRoutine();
+        StopFlow();
+        CaptureAndPauseVoice();
+        PauseOtherAudioSourcesInScene();
+        SetStopConfirmPanelActive(true);
+        PlayRecordedVoiceOrSystemFallback(stopLessonPromptAudio, stopLessonPromptMessage);
+    }
+
+    public void ConfirmStopLessonAndGoToMenu()
+    {
+        if (returningToMenu)
+            return;
+
+        returningToMenu = true;
+        waitingForStopConfirmation = false;
+        waitingForRepeatChoice = false;
+        waitingForRepeatConfirmation = false;
+        waitingForQuizAnswer = false;
+        lessonActive = false;
+        SetStopConfirmPanelActive(false);
+
+        if (logDebug)
+            Debug.Log("[QuizManager6] Confirmed stop lesson - going to Game Menu.");
+
+        StopResumeStayRoutine();
+        StopFlow();
+        StopAllAudioSourcesInScene();
+        StartCoroutine(BackToMenuFlow());
+    }
+
+    public void ConfirmStopFromLesson()
+    {
+        returningToMenu = true;
+        waitingForStopConfirmation = false;
+        waitingForRepeatChoice = false;
+        waitingForRepeatConfirmation = false;
+        waitingForQuizAnswer = false;
+        lessonActive = false;
+        SetStopConfirmPanelActive(false);
+
+        StopResumeStayRoutine();
+        StopFlow();
+        StopAllAudioSourcesInScene();
+    }
+
+    public void CancelStopLessonStay()
+    {
+        if (!waitingForStopConfirmation || returningToMenu)
+            return;
+
+        waitingForStopConfirmation = false;
+        confirmCooldownTimer = 0f;
+        SetStopConfirmPanelActive(false);
+
+        if (logDebug)
+            Debug.Log("[QuizManager6] Cancelled stop - staying on quiz and continuing audio.");
+
+        StopResumeStayRoutine();
+        resumeStayRoutine = StartCoroutine(ContinueAfterStayRoutine());
+    }
+
+    private IEnumerator ContinueAfterStayRoutine()
+    {
+        if (stayLessonAudio != null && voiceAudioSource != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = stayLessonAudio;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+
+            float elapsed = 0f;
+            while (elapsed < stayLessonAudio.length && !waitingForStopConfirmation && !returningToMenu)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+        else if (TTSManager.Instance != null && !string.IsNullOrEmpty(stayOnLessonMessage))
+        {
+            TTSManager.Instance.Speak(stayOnLessonMessage);
+            yield return new WaitForSeconds(1.2f);
+        }
+
+        if (waitingForStopConfirmation || returningToMenu)
+            yield break;
+
+        UnpausePausedAudioSources();
+        ResumeInterruptedVoiceIfAny();
+    }
+
+    private void CaptureAndPauseVoice()
+    {
+        if (voiceAudioSource != null && voiceAudioSource.isPlaying && voiceAudioSource.clip != null)
+        {
+            if (!wasVoicePlayingBeforePrompt)
+            {
+                interruptedVoiceClip = voiceAudioSource.clip;
+                interruptedVoiceTime = Mathf.Clamp(voiceAudioSource.time, 0f, Mathf.Max(0f, interruptedVoiceClip.length - 0.05f));
+                wasVoicePlayingBeforePrompt = true;
+            }
+            voiceAudioSource.Pause();
+        }
+    }
+
+    private void ClearInterruptedVoice()
+    {
+        interruptedVoiceClip = null;
+        interruptedVoiceTime = 0f;
+        wasVoicePlayingBeforePrompt = false;
+    }
+
+    private void ResumeInterruptedVoiceIfAny()
+    {
+        if (!wasVoicePlayingBeforePrompt || interruptedVoiceClip == null || voiceAudioSource == null)
+        {
+            ClearInterruptedVoice();
+            return;
+        }
+
+        AudioClip clipToResume = interruptedVoiceClip;
+        float timeToResume = Mathf.Clamp(interruptedVoiceTime, 0f, Mathf.Max(0f, clipToResume.length - 0.05f));
+        ClearInterruptedVoice();
+
+        voiceAudioSource.clip = clipToResume;
+        voiceAudioSource.time = timeToResume;
+        voiceAudioSource.Play();
+    }
+
+    private void PauseOtherAudioSourcesInScene()
+    {
+        AudioSource[] sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        for (int i = 0; i < sources.Length; i++)
+        {
+            AudioSource source = sources[i];
+            if (source == null || source == voiceAudioSource)
+                continue;
+
+            if (source.isPlaying)
+            {
+                if (!pausedSources.Contains(source))
+                {
+                    pausedSources.Add(source);
+                }
+
+                source.Pause();
+            }
+        }
+    }
+
+    private void StopAllAudioSourcesInScene()
+    {
+        ClearInterruptedVoice();
+        StopVoice();
+
+        AudioSource[] sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        for (int i = 0; i < sources.Length; i++)
+        {
+            AudioSource source = sources[i];
+            if (source != null && source != voiceAudioSource)
+            {
+                source.Stop();
+            }
+        }
+
+        pausedSources.Clear();
+    }
+
+    private void UnpausePausedAudioSources()
+    {
+        for (int i = 0; i < pausedSources.Count; i++)
+        {
+            AudioSource source = pausedSources[i];
+            if (source != null && source.clip != null)
+            {
+                source.UnPause();
+            }
+        }
+
+        pausedSources.Clear();
+    }
+
+    private void PlayRecordedVoiceOrSystemFallback(AudioClip recordedClip, string systemFallbackText)
+    {
+        if (recordedClip != null && voiceAudioSource != null)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = recordedClip;
+            voiceAudioSource.time = 0f;
+            voiceAudioSource.Play();
+            return;
+        }
+
+        if (TTSManager.Instance != null && !string.IsNullOrEmpty(systemFallbackText))
+        {
+            TTSManager.Instance.Speak(systemFallbackText);
+        }
+    }
+
+    private void SetStopConfirmPanelActive(bool active)
+    {
+        if (stopLessonConfirmPanel != null)
+        {
+            stopLessonConfirmPanel.SetActive(active);
+        }
+    }
+
     public void StartQuiz(int startIndex)
     {
+        TrySubscribeBackDetector();
+
         if (logDebug)
             Debug.Log("QuizManager6 starting quiz.");
 
-        if (lessonManager == null)
+        if (lessonController == null)
         {
-            Debug.LogError("[QuizManager6] No LessonManager6 assigned/found - cannot read the lessons list.");
+            Debug.LogError("[QuizManager6] No LessonController6WithBack assigned/found - cannot read the lessons list.");
             return;
         }
 
         returningToMenu = false;
+        waitingForStopConfirmation = false;
         waitingForRepeatChoice = false;
+        SetStopConfirmPanelActive(false);
 
         ResetQuizScore();
         StartLesson(startIndex);
     }
-
-    // -------------------------------------------------------------------------
-    // Score
-    // -------------------------------------------------------------------------
 
     private void ResetQuizScore()
     {
@@ -289,12 +599,11 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Coroutine / Audio Helpers
-    // -------------------------------------------------------------------------
-
     private void RunFlow(IEnumerator routine)
     {
+        if (returningToMenu)
+            return;
+
         if (flowRoutine != null)
             StopCoroutine(flowRoutine);
 
@@ -310,25 +619,27 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
+    private void StopResumeStayRoutine()
+    {
+        if (resumeStayRoutine != null)
+        {
+            StopCoroutine(resumeStayRoutine);
+            resumeStayRoutine = null;
+        }
+    }
+
     private void StopVoice()
     {
         if (voiceAudioSource != null)
             voiceAudioSource.Stop();
     }
 
-    // -------------------------------------------------------------------------
-    // Lesson Sequence
-    //
-    //   1. Prompt audio (intro + instruction)
-    //   2. Story section (each story line's audio)
-    //   3. Welcome audio, then the questions
-    //   4. Success / Wrong handling
-    //   5. Support audio -> only after N consecutive mistakes
-    // -------------------------------------------------------------------------
-
     private void StartLesson(int index)
     {
-        List<LessonManager6.BrailleLesson> lessons = lessonManager != null ? lessonManager.lessons : null;
+        if (returningToMenu || waitingForStopConfirmation)
+            return;
+
+        List<LessonController6WithBack.BrailleLesson> lessons = lessonController != null ? lessonController.lessons : null;
 
         if (lessons == null || index < 0 || index >= lessons.Count)
         {
@@ -352,13 +663,19 @@ public class QuizManager6 : MonoBehaviour
         RunFlow(PlayLessonFromBeginning(currentLesson));
     }
 
-    private IEnumerator PlayLessonFromBeginning(LessonManager6.BrailleLesson lesson)
+    private IEnumerator PlayLessonFromBeginning(LessonController6WithBack.BrailleLesson lesson)
     {
         yield return ShowPromptMessage(lesson);
         yield return new WaitForSeconds(delayAfterVoice);
 
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         yield return PlayStorySection(lesson);
         yield return new WaitForSeconds(delayAfterVoice);
+
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
 
         if (welcomeAudio != null)
         {
@@ -366,27 +683,28 @@ public class QuizManager6 : MonoBehaviour
             yield return new WaitForSeconds(delayAfterVoice);
         }
 
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         yield return AskQuizQuestion(currentQuestionIndex);
     }
 
-    private IEnumerator ShowPromptMessage(LessonManager6.BrailleLesson lesson)
+    private IEnumerator ShowPromptMessage(LessonController6WithBack.BrailleLesson lesson)
     {
         yield return PlayVoiceClipSequence(noAudioFallbackDelay, lesson.introAudio, lesson.instructionAudio);
     }
 
-    /// <summary>
-    /// Plays the Story section for a lesson. Used when a lesson first starts
-    /// and whenever the player asks to replay the story (after a wrong answer
-    /// or via the mid-lesson Repeat button).
-    /// </summary>
-    private IEnumerator PlayStorySection(LessonManager6.BrailleLesson lesson)
+    private IEnumerator PlayStorySection(LessonController6WithBack.BrailleLesson lesson)
     {
         if (lesson == null || lesson.storyLines == null) yield break;
 
-        float pause = lessonManager != null ? lessonManager.delayBetweenStoryLines : 0.5f;
+        float pause = lessonController != null ? lessonController.delayBetweenStoryLines : 0.5f;
 
-        foreach (LessonManager6.StoryLine line in lesson.storyLines)
+        foreach (LessonController6WithBack.StoryLine line in lesson.storyLines)
         {
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+
             if (line == null) continue;
             if (string.IsNullOrWhiteSpace(line.storyText) && line.storyAudio == null) continue;
 
@@ -395,13 +713,11 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Asks a question. If the index is past the last question, plays the
-    /// completed audio and moves on to the next lesson. When isRepeat is
-    /// true, the repeated-question audio plays before the question.
-    /// </summary>
     private IEnumerator AskQuizQuestion(int questionIndex, bool isRepeat = false)
     {
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         List<QuizQuestion> questions = ActiveQuestions;
 
         if (logDebug)
@@ -409,18 +725,19 @@ public class QuizManager6 : MonoBehaviour
 
         if (questions == null || questionIndex < 0 || questionIndex >= questions.Count)
         {
-            // No (more) questions - play the completed audio, then next lesson.
             if (genericCompletedAudio != null)
             {
                 yield return PlayVoiceClip(genericCompletedAudio, noAudioFallbackDelay);
                 yield return new WaitForSeconds(delayAfterVoice);
             }
 
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+
             StartLesson(currentLessonIndex + 1);
             yield break;
         }
 
-        // Block input while any intro audio plays.
         waitingForQuizAnswer = false;
         QuizQuestion question = questions[questionIndex];
 
@@ -430,36 +747,34 @@ public class QuizManager6 : MonoBehaviour
             yield return new WaitForSeconds(delayAfterVoice);
         }
 
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         if (question.soundEffectAudio != null && voiceAudioSource != null)
         {
             yield return PlayVoiceClip(question.soundEffectAudio, 0f);
             yield return new WaitForSeconds(delayAfterVoice);
         }
 
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         waitingForQuizAnswer = true;
         yield return PlayVoiceClip(question.questionAudio, noAudioFallbackDelay);
     }
-
-    // -------------------------------------------------------------------------
-    // Input Handling
-    // -------------------------------------------------------------------------
 
     private void HandleBrailleChordSubmitted(string submittedPattern)
     {
         if (logDebug)
             Debug.Log($"[QuizManager6] chord={submittedPattern} lessonActive={lessonActive} sceneFinished={sceneFinished} waitingForQuizAnswer={waitingForQuizAnswer} waitingForRepeatConfirmation={waitingForRepeatConfirmation} waitingForRepeatChoice={waitingForRepeatChoice}");
 
-        if (!lessonActive || sceneFinished || waitingForRepeatChoice || waitingForRepeatConfirmation)
+        if (!lessonActive || sceneFinished || waitingForRepeatChoice || waitingForRepeatConfirmation || waitingForStopConfirmation || returningToMenu)
             return;
 
         if (waitingForQuizAnswer)
             HandleQuizAnswer(submittedPattern);
     }
 
-    /// <summary>
-    /// Validates the submitted Braille pattern against the current question's
-    /// correct answer. Dot 1 = A, Dot 2 = B, Dot 3 = C.
-    /// </summary>
     private void HandleQuizAnswer(string pattern)
     {
         if (!waitingForQuizAnswer) return;
@@ -490,11 +805,6 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Correct / Wrong / Support
-    // -------------------------------------------------------------------------
-
-    /// <summary>Success feedback, then advance to the next question (or the next lesson after the last one).</summary>
     private IEnumerator HandleCorrectAnswer(QuizQuestion question)
     {
         SaveHighScoreIfNeeded();
@@ -503,20 +813,20 @@ public class QuizManager6 : MonoBehaviour
         yield return PlayVoiceClip(clip, noAudioFallbackDelay);
         yield return new WaitForSeconds(delayAfterCorrect);
 
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         currentQuestionIndex++;
         yield return AskQuizQuestion(currentQuestionIndex);
     }
 
-    /// <summary>
-    /// Wrong feedback, then - once the player has made
-    /// <see cref="mistakesBeforeSupport"/> consecutive mistakes on this
-    /// question - the Support Message. After that, every wrong answer asks
-    /// whether they want to repeat the story (Repeat / Next resolve it).
-    /// </summary>
     private IEnumerator HandleWrongAnswer(QuizQuestion question)
     {
         yield return PlayVoiceClip(genericTryAgainAudio, noAudioFallbackDelay);
         yield return new WaitForSeconds(delayAfterVoice);
+
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
 
         if (currentMistakeCount >= mistakesBeforeSupport)
         {
@@ -525,28 +835,20 @@ public class QuizManager6 : MonoBehaviour
             yield return PlayVoiceClip(supportClip, noAudioFallbackDelay);
             yield return new WaitForSeconds(delayAfterVoice);
 
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+
             if (resetMistakesAfterSupport)
                 currentMistakeCount = 0;
         }
 
-        // Ask whether to repeat the story - every wrong answer, regardless of
-        // mistake count. Stays here until the player presses Repeat or Next.
         waitingForRepeatConfirmation = true;
         yield return PlayVoiceClip(repeatStoryPromptAudio, noAudioFallbackDelay);
     }
 
-    // -------------------------------------------------------------------------
-    // Repeat / Next / Back handlers
-    // -------------------------------------------------------------------------
-
-    /// <summary>
-    /// Mid-quiz: replays the story, then asks whether to repeat the current
-    /// question (score and mistake count are untouched).
-    /// At the end of the quiz: plays the whole quiz again.
-    /// </summary>
     private void HandleRepeat()
     {
-        if (returningToMenu) return;
+        if (returningToMenu || waitingForStopConfirmation) return;
 
         if (waitingForRepeatChoice)
         {
@@ -569,17 +871,16 @@ public class QuizManager6 : MonoBehaviour
         yield return PlayStorySection(currentLesson);
         yield return new WaitForSeconds(delayAfterVoice);
 
-        yield return PlayVoiceClip(repeatQuestionConfirmAudio, noAudioFallbackDelay);
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
 
-        // Stays here - waitingForRepeatConfirmation remains true until the
-        // player presses Next.
+        yield return PlayVoiceClip(repeatQuestionConfirmAudio, noAudioFallbackDelay);
     }
 
     private void HandleNext()
     {
-        if (returningToMenu) return;
+        if (returningToMenu || waitingForStopConfirmation) return;
 
-        // End of quiz: finish and return to the menu.
         if (waitingForRepeatChoice)
         {
             if (logDebug)
@@ -588,15 +889,14 @@ public class QuizManager6 : MonoBehaviour
             returningToMenu = true;
             waitingForRepeatChoice = false;
 
+            StopResumeStayRoutine();
             StopFlow();
-            StopVoice();
+            StopAllAudioSourcesInScene();
 
             ReturnToMenu();
             return;
         }
 
-        // Mid-quiz: resolve a pending repeat-confirmation by re-asking the
-        // current question. Does nothing if nothing is pending.
         if (!lessonActive || sceneFinished) return;
         if (!waitingForRepeatConfirmation) return;
 
@@ -606,8 +906,7 @@ public class QuizManager6 : MonoBehaviour
 
     private void HandleBack()
     {
-        // Back only works at the very end of the quiz (after the score is announced).
-        if (!waitingForRepeatChoice || returningToMenu) return;
+        if (!waitingForRepeatChoice || returningToMenu || waitingForStopConfirmation) return;
 
         if (logDebug)
             Debug.Log("[QuizManager6] Back pressed at end of quiz.");
@@ -617,10 +916,6 @@ public class QuizManager6 : MonoBehaviour
 
         RunFlow(BackToMenuFlow());
     }
-
-    // -------------------------------------------------------------------------
-    // Quiz Completion
-    // -------------------------------------------------------------------------
 
     private IEnumerator FinalizeQuizCompletion()
     {
@@ -632,35 +927,36 @@ public class QuizManager6 : MonoBehaviour
 
         SaveHighScoreIfNeeded();
 
-        // 1. "Great job! You finished the lesson."
         AudioClip completedClip = finalCompletedAudio != null
             ? finalCompletedAudio
-            : (lessonManager != null ? lessonManager.genericCompletedAudio : null);
+            : (lessonController != null ? lessonController.genericCompletedAudio : null);
 
         yield return PlayVoiceClip(completedClip, noAudioFallbackDelay);
         yield return new WaitForSeconds(delayAfterVoice);
 
-        // 2. "Your score is __, while your highest score is __."
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         yield return PlayFinalScoreAudio();
         yield return new WaitForSeconds(delayAfterVoice);
 
-        // 3. "Do you want to repeat?" The flag is set right before the question
-        //    so the learner can answer (Repeat / Next / Back) while it plays.
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         AudioClip repeatClip = endRepeatQuestionAudio != null
             ? endRepeatQuestionAudio
-            : (lessonManager != null ? lessonManager.repeatQuestionAudio : null);
+            : (lessonController != null ? lessonController.repeatQuestionAudio : null);
 
         waitingForRepeatChoice = true;
         yield return PlayVoiceClip(repeatClip, noAudioFallbackDelay);
 
-        while (waitingForRepeatChoice)
+        while (waitingForRepeatChoice && !returningToMenu && !waitingForStopConfirmation)
             yield return null;
     }
 
     private IEnumerator BackToMenuFlow()
     {
-        // Cut off the repeat-question audio if it is still playing.
-        StopVoice();
+        StopAllAudioSourcesInScene();
 
         if (backToMenuAudio != null)
             yield return PlayVoiceClip(backToMenuAudio, 0f);
@@ -668,12 +964,10 @@ public class QuizManager6 : MonoBehaviour
         ReturnToMenu();
     }
 
-    /// <summary>Saves the high score, then reports the score and returns to the menu.</summary>
     private void ReturnToMenu()
     {
         SaveHighScoreIfNeeded();
 
-        // Safety net: if the Inspector slot was left empty, look for a reporter in the scene.
         if (resultReporter == null)
             resultReporter = FindFirstObjectByType<QuizResultReporter>();
 
@@ -681,7 +975,7 @@ public class QuizManager6 : MonoBehaviour
 
         if (resultReporter != null)
         {
-            resultReporter.ReportScoreAndReturn(totalScore);   // saves score + returns to GameMenu
+            resultReporter.ReportScoreAndReturn(totalScore);
         }
         else
         {
@@ -690,67 +984,60 @@ public class QuizManager6 : MonoBehaviour
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Final Score Audio
-    // -------------------------------------------------------------------------
-
     private IEnumerator PlayFinalScoreAudio()
     {
-        if (voiceAudioSource == null) yield break;
+        if (voiceAudioSource == null || returningToMenu || waitingForStopConfirmation) yield break;
 
         AudioClip finalScoreClip = GetNumberAudio(totalScore);
         AudioClip highScoreClip = GetNumberAudio(highScore);
 
-        // Each clip waits until the previous one has fully finished.
         yield return PlayVoiceClip(yourScoreIsAudio, 0f);
+        if (returningToMenu || waitingForStopConfirmation) yield break;
+
         yield return PlayVoiceClip(finalScoreClip, 0f);
+        if (returningToMenu || waitingForStopConfirmation) yield break;
+
         yield return PlayVoiceClip(whileYourHighestScoreIsAudio, 0f);
+        if (returningToMenu || waitingForStopConfirmation) yield break;
+
         yield return PlayVoiceClip(highScoreClip, 0f);
     }
 
     private AudioClip GetNumberAudio(int number)
     {
-        if (numberAudios == null || numberAudios.Count == 0) return null;
-        if (number < 0 || number >= numberAudios.Count) return null;
+        if (numberAudios == null || numberAudios.Count == 0 || number < 0 || number >= numberAudios.Count) return null;
         return numberAudios[number];
     }
 
-    // -------------------------------------------------------------------------
-    // Audio Helpers
-    // -------------------------------------------------------------------------
-
-    /// <summary>
-    /// Plays a clip and waits until the AudioSource has REALLY finished
-    /// playing it, or waits a fallback duration if the clip is missing.
-    /// </summary>
     private IEnumerator PlayVoiceClip(AudioClip clip, float fallbackWait)
     {
+        if (returningToMenu || waitingForStopConfirmation)
+            yield break;
+
         if (clip != null && voiceAudioSource != null)
         {
             voiceAudioSource.Stop();
             voiceAudioSource.loop = false;
             voiceAudioSource.clip = clip;
+            voiceAudioSource.time = 0f;
             voiceAudioSource.Play();
 
-            // Wait until the AudioSource has actually started (max 1 sec grace).
             float grace = 0f;
-            while (!voiceAudioSource.isPlaying && grace < 1f)
+            while (!voiceAudioSource.isPlaying && grace < 1f && !waitingForStopConfirmation && !returningToMenu)
             {
                 grace += Time.unscaledDeltaTime;
                 yield return null;
             }
 
-            // Wait until the clip has REALLY finished playing.
-            while (voiceAudioSource.isPlaying)
+            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
                 yield return null;
         }
-        else if (fallbackWait > 0f)
+        else
         {
             yield return new WaitForSeconds(fallbackWait);
         }
     }
 
-    /// <summary>Plays each non-null clip in order back to back, or waits a fallback duration if all are null.</summary>
     private IEnumerator PlayVoiceClipSequence(float fallbackWait, params AudioClip[] clips)
     {
         bool playedAny = false;
@@ -759,6 +1046,9 @@ public class QuizManager6 : MonoBehaviour
         {
             foreach (AudioClip clip in clips)
             {
+                if (returningToMenu || waitingForStopConfirmation)
+                    yield break;
+
                 if (clip == null) continue;
 
                 playedAny = true;
@@ -766,7 +1056,7 @@ public class QuizManager6 : MonoBehaviour
             }
         }
 
-        if (!playedAny)
+        if (!playedAny && !returningToMenu && !waitingForStopConfirmation)
             yield return new WaitForSeconds(fallbackWait);
     }
 }

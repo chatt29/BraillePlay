@@ -791,6 +791,7 @@ GameObject:
   - component: {fileID: 1586095486}
   - component: {fileID: 1586095488}
   - component: {fileID: 1586095487}
+  - component: {fileID: 1586095489}
   m_Layer: 5
   m_Name: Lesson10Manager
   m_TagString: Untagged
@@ -1670,6 +1671,15 @@ MonoBehaviour:
   repeatQuestionMessage: 
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   fixedScore: 100
   deductionPerMistake: 1
   mistakesPerDeduction: 3
@@ -1718,6 +1728,40 @@ MonoBehaviour:
   delayAfterVoice: 0.35
   noAudioDelay: 0
   delayBetweenStoryLines: 0.5
+  logDebug: 1
+--- !u!114 &1586095489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b97c55eaec1b1b42abef8a90743e7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController10WithBack
+  quizController: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  introLessonPages: []
+  delayBetweenIntroPages: 0.5
+  welcomeMessage: Welcome to Braille Sounds Around!
+  letsLearnMessage: Let's identify some sounds.
+  lessons: []
+  delayAfterVoice: 0.35
+  noAudioDelay: 2
+  delayBetweenStoryLines: 0.5
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   logDebug: 1
 --- !u!1 &1688697477
 GameObject:

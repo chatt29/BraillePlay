@@ -547,6 +547,7 @@ GameObject:
   - component: {fileID: 1586095493}
   - component: {fileID: 1586095495}
   - component: {fileID: 1586095494}
+  - component: {fileID: 1586095496}
   m_Layer: 5
   m_Name: RimesAgApAdManager
   m_TagString: Untagged
@@ -1686,6 +1687,15 @@ MonoBehaviour:
     supportAudio: {fileID: 8300000, guid: 9e5185513c4e2c940bfb97e1c18f8190, type: 3}
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   delayAfterVoice: 0.35
   noAudioTextDelay: 0
   delayAfterCorrect: 0.75
@@ -1843,6 +1853,39 @@ MonoBehaviour:
     supportAudio: {fileID: 8300000, guid: 9aeb56f811ccb5b40abcf08decdf2ede, type: 3}
   delayAfterVoice: 0.35
   noAudioTextDelay: 0
+  delayAfterCorrect: 0.75
+  mistakesBeforeSupport: 3
+  resetMistakesAfterSupport: 1
+  logDebug: 1
+--- !u!114 &1586095496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cab12992a0d5ee64c9091731539b0a7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController12WithBack
+  quizController: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  genericCorrectAudio: {fileID: 0}
+  genericTryAgainAudio: {fileID: 0}
+  lessonChoiceAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
+  lessonPages: []
+  delayAfterVoice: 0.35
+  noAudioTextDelay: 2
   delayAfterCorrect: 0.75
   mistakesBeforeSupport: 3
   resetMistakesAfterSupport: 1

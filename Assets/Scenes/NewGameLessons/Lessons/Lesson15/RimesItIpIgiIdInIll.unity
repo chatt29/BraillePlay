@@ -901,6 +901,7 @@ GameObject:
   - component: {fileID: 1586095485}
   - component: {fileID: 1586095487}
   - component: {fileID: 1586095486}
+  - component: {fileID: 1586095488}
   m_Layer: 5
   m_Name: RimesItIpIgIdInIllManager
   m_TagString: Untagged
@@ -3038,6 +3039,15 @@ MonoBehaviour:
   resetMistakesAfterSupport: 1
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   logDebug: 1
 --- !u!114 &1586095487
 MonoBehaviour:
@@ -3507,6 +3517,42 @@ MonoBehaviour:
     wrongAudio: {fileID: 0}
     supportMessage: 
     supportAudio: {fileID: 8300000, guid: af86164fa81c6ae4d95b1d37a12ba473, type: 3}
+  delayAfterVoice: 0.35
+  noAudioTextDelay: 2
+  delayAfterCorrect: 0.75
+  mistakesBeforeSupport: 3
+  resetMistakesAfterSupport: 1
+  autoStart: 1
+  logDebug: 1
+--- !u!114 &1586095488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8fd4f4a65d11d41aac8323ba87ac40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController15WithBack
+  quizController: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  genericCorrectAudio: {fileID: 0}
+  genericTryAgainAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
+  lessonChoiceMessage: You have finished the lesson pages. Press repeat to repeat
+    them or press next to begin the quiz.
+  lessonChoiceAudio: {fileID: 0}
+  lessonPages: []
   delayAfterVoice: 0.35
   noAudioTextDelay: 2
   delayAfterCorrect: 0.75
