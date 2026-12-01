@@ -1014,7 +1014,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: be5e51a110f2768489db678f3dc889f1, type: 3}
+  m_Resource: {fileID: 8300000, guid: 9d4da18aae31317458766cb99a7d8824, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -1476,6 +1476,13 @@ MonoBehaviour:
   repeatLessonAudio: {fileID: 0}
   mainMenuSceneName: GameMenu
   backKey: 8
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   longPressDuration: 1.5
   longPressSceneName: MainMenuNew
   onLongPress:

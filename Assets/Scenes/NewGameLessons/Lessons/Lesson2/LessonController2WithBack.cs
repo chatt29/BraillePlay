@@ -32,7 +32,6 @@ public class LessonController2WithBack : MonoBehaviour
     public AudioClip letsLearnAudio;
     [FormerlySerializedAs("lessonChoiceAudio")]
     public AudioClip repeatLessonAudio;
-    public AudioClip stopLessonPromptAudio;
 
     [Header("Back & Long-Press Scene")]
     [Tooltip("Scene loaded when user confirms stopping the lesson on long press.")]
@@ -41,6 +40,9 @@ public class LessonController2WithBack : MonoBehaviour
 
     [Header("Long-Press Stop Lesson Prompt")]
     public GameObject stopLessonConfirmPanel;
+    public AudioClip stopLessonPromptAudio;
+    public AudioClip stayLessonAudio;
+
     public string stopLessonPromptMessage = "Do you want to stop the lesson? Press Enter for yes to go back to game menu, or Escape for no to stay on lesson.";
     public string stayOnLessonMessage = "Staying on lesson.";
     public float confirmInputCooldown = 0.25f;
@@ -282,6 +284,25 @@ public class LessonController2WithBack : MonoBehaviour
         pausedSources.Clear();
     }
 
+    private void PlayRecordedVoiceOrSystemFallback(AudioClip recordedClip, string systemFallbackText)
+    {
+        if (recordedClip != null)
+        {
+            if (voiceAudioSource != null)
+            {
+                voiceAudioSource.Stop();
+                voiceAudioSource.clip = recordedClip;
+                voiceAudioSource.Play();
+            }
+            return;
+        }
+
+        if (TTSManager.Instance != null && !string.IsNullOrEmpty(systemFallbackText))
+        {
+            TTSManager.Instance.Speak(systemFallbackText);
+        }
+    }
+
     public void RequestStopLessonConfirmation()
     {
         if (sessionEnded || waitingForStopConfirmation)
@@ -304,15 +325,7 @@ public class LessonController2WithBack : MonoBehaviour
 
         SetStopConfirmPanelActive(true);
 
-        if (stopLessonPromptAudio != null && voiceAudioSource != null)
-        {
-            voiceAudioSource.clip = stopLessonPromptAudio;
-            voiceAudioSource.Play();
-        }
-        else if (TTSManager.Instance != null && !string.IsNullOrEmpty(stopLessonPromptMessage))
-        {
-            TTSManager.Instance.Speak(stopLessonPromptMessage);
-        }
+        PlayRecordedVoiceOrSystemFallback(stopLessonPromptAudio, stopLessonPromptMessage);
     }
 
     public void ConfirmStopLessonAndGoToMenu()
@@ -377,10 +390,7 @@ public class LessonController2WithBack : MonoBehaviour
 
         UnpausePausedAudioSources();
 
-        if (TTSManager.Instance != null && !string.IsNullOrEmpty(stayOnLessonMessage))
-        {
-            TTSManager.Instance.Speak(stayOnLessonMessage);
-        }
+        PlayRecordedVoiceOrSystemFallback(stayLessonAudio, stayOnLessonMessage);
 
         waitingForLessonChoice = true;
     }
