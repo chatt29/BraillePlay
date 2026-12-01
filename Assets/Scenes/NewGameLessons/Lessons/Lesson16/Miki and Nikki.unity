@@ -746,8 +746,6 @@ GameObject:
   - component: {fileID: 1586095474}
   - component: {fileID: 1586095478}
   - component: {fileID: 1586095484}
-  - component: {fileID: 1586095488}
-  - component: {fileID: 1586095487}
   - component: {fileID: 1586095490}
   - component: {fileID: 1586095489}
   m_Layer: 5
@@ -967,230 +965,6 @@ MonoBehaviour:
   logInputs: 0
   playLetterSoundOnChord: 1
   playOtherPatternSoundOnChord: 1
---- !u!114 &1586095487
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f43fb10621104024991813aca4427dff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizController13
-  lessonController: {fileID: 1586095488}
-  resultReporter: {fileID: 0}
-  lessonQuizzes:
-  - lessonName: 
-    questions:
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 62c16552e5ddff6439cb386116f42fa8, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 0
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: ff999feb0653c0f489ce9639be42af67, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 49fe1d0b79a92bb41acbffef6bce67d8, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 1
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: e3a1a663d2bc8734a9cb0588164e22e7, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 6ca307dacebd28a4db53e83f9163bc1c, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 2
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 321508359a1980644b8b8b329342662d, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 26d50092f390a6a4692d2ad811c39d12, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 1
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: d7bc9a1ea7b1d2d4e909a5b3707a630e, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 31d216b40d9f8bc49a0ec83d19ded488, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 1
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 0f29b218e4ea9db44a917586004a534f, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: c89aac4f8a8517b48a793270682bd27e, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 0
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 8542c5abed3b30c42b441f684efc6f79, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 509a6f2a3c2fdb6459a0e943a2ba362c, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 2
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 95bcb4572ee170f4e94690909e348522, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: a06bb20bf01b663408c1f61c668e2dea, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 0
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 925b389b31b719645acab475f4c36d39, type: 3}
-    - questionTranscript: 
-      questionAudio: {fileID: 8300000, guid: 014a079903642264fa76340aec1e71cb, type: 3}
-      soundEffectAudio: {fileID: 0}
-      correctAnswer: 1
-      successAudio: {fileID: 0}
-      supportAudio: {fileID: 8300000, guid: 5b84fbe836bb27540b173e666c42cf40, type: 3}
-    trueFalseQuestions: []
-    supportAudio: {fileID: 0}
-  fixedScore: 100
-  deductionPerMistake: 1
-  wrongAnswersPerDeduction: 3
-  highScoreKey: Lesson13HighScore
-  genericCorrectAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
-  genericTryAgainAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
-  repeatStoryPromptAudio: {fileID: 8300000, guid: 8d6136b6875915049aeb8b0f8fdce012, type: 3}
-  repeatQuestionConfirmAudio: {fileID: 8300000, guid: 99bb7bbc547ff5041867c06703f409e3, type: 3}
-  genericCompletedAudio: {fileID: 8300000, guid: 7e19778ff8938b24a8e2977beafd77af, type: 3}
-  yourScoreIsAudio: {fileID: 8300000, guid: 66bcf1c0835ab9e449c69529a7974c2e, type: 3}
-  whileYourHighestScoreIsAudio: {fileID: 8300000, guid: 93aaa57f874afd8459beb294fbf5fdeb, type: 3}
-  numberAudios:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 8300000, guid: 43f410aff72c17c488478fb893c6d6e6, type: 3}
-  - {fileID: 8300000, guid: c7c557f3c289d154382e195be976bc6b, type: 3}
-  - {fileID: 8300000, guid: 132809e78afb1ef48851d3fce16a8625, type: 3}
-  - {fileID: 8300000, guid: 52a55f2f421c7e9428c6af4fbfbcf36d, type: 3}
-  - {fileID: 8300000, guid: be86b3dec11d08843b9eea233026f382, type: 3}
-  - {fileID: 8300000, guid: 59c14e7d1a819494b8b016a6e01865b3, type: 3}
-  - {fileID: 8300000, guid: 995894644242e414ea14e794b95ac657, type: 3}
-  - {fileID: 8300000, guid: 4c46b1ede1122ce489b838871abdf92b, type: 3}
-  - {fileID: 8300000, guid: 3c53fa8cb322a1f4b95d1d14b107c123, type: 3}
-  - {fileID: 8300000, guid: 5ea8dcba7df1ee443956e8813e166fd2, type: 3}
-  - {fileID: 8300000, guid: 93a1cf7d9fccc35488ea83b9efdb0405, type: 3}
-  repeatQuestionAudio: {fileID: 8300000, guid: 3690c72b55af06c4e82419f4d904f465, type: 3}
-  mainMenuSceneName: GameMenu
-  backToMenuAudio: {fileID: 0}
-  delayAfterCorrect: 0.75
-  mistakesBeforeSupport: 3
-  resetMistakesAfterSupport: 1
-  logDebug: 1
---- !u!114 &1586095488
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0fb81d0f5678a8446ade00ff20016880, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LessonController13
-  quizController: {fileID: 1586095487}
-  voiceAudioSource: {fileID: 1586095478}
-  welcomeAudio: {fileID: 8300000, guid: 2aff384ee41bdd949a15186f62e536cb, type: 3}
-  letsLearnAudio: {fileID: 8300000, guid: f0fe88bbf031215488023c310c6b355f, type: 3}
-  introLessonPages:
-  - transcript: 
-    audio: {fileID: 8300000, guid: ce1cbc4399f7b534e9fef50312b4163d, type: 3}
-  delayBetweenIntroPages: 0.5
-  lessons:
-  - lessonName: 
-    promptTranscript: 
-    introAudio: {fileID: 0}
-    instructionAudio: {fileID: 0}
-    storyLines:
-    - transcript: 
-      audio: {fileID: 8300000, guid: 3c88802a8e0ad7049b36c8da0827f787, type: 3}
-  delayAfterVoice: 0.35
-  delayBetweenStoryLines: 0.5
-  logDebug: 1
 --- !u!114 &1586095489
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1213,10 +987,46 @@ MonoBehaviour:
     - questionTranscript: 
       questionAudio: {fileID: 8300000, guid: 30425d0f803efe040bb86c9863621e2e, type: 3}
       soundEffectAudio: {fileID: 0}
-      expectedAnswer: Good Morning!
+      expectedAnswer: Good morning!
       alternativeAnswers: []
       successAudio: {fileID: 0}
       supportAudio: {fileID: 8300000, guid: 1d64c70e6116ab346bcc4c70709e104e, type: 3}
+    - questionTranscript: 
+      questionAudio: {fileID: 8300000, guid: 5b7aec21774a2e649b33fbe14a544fc3, type: 3}
+      soundEffectAudio: {fileID: 0}
+      expectedAnswer: How are you?
+      alternativeAnswers: []
+      successAudio: {fileID: 0}
+      supportAudio: {fileID: 8300000, guid: 54ed6d42e91f4f64a928a3a168140685, type: 3}
+    - questionTranscript: 
+      questionAudio: {fileID: 8300000, guid: bc70fe212d46ff046af5feda4e5d20f7, type: 3}
+      soundEffectAudio: {fileID: 0}
+      expectedAnswer: The school bell rang.
+      alternativeAnswers:
+      - School bell rang.
+      - The bell rang.
+      - Bell rang.
+      successAudio: {fileID: 0}
+      supportAudio: {fileID: 8300000, guid: 4f918cbac987d2e44b2bf229bf72d4de, type: 3}
+    - questionTranscript: 
+      questionAudio: {fileID: 8300000, guid: b7c573d5e86c68c4ba89236dac21846a, type: 3}
+      soundEffectAudio: {fileID: 0}
+      expectedAnswer: Monday morning
+      alternativeAnswers:
+      - Monday
+      successAudio: {fileID: 0}
+      supportAudio: {fileID: 8300000, guid: 0a468eecdecb4744aa051da4de107476, type: 3}
+    - questionTranscript: 
+      questionAudio: {fileID: 8300000, guid: a87f101b10f9afd4f991e7ba3ad4c99c, type: 3}
+      soundEffectAudio: {fileID: 0}
+      expectedAnswer: At the school.
+      alternativeAnswers:
+      - School
+      - At school.
+      - In the classroom.
+      - Classroom
+      successAudio: {fileID: 0}
+      supportAudio: {fileID: 8300000, guid: 9cd8d12e7e43fe24789986ed84d2d2c8, type: 3}
     supportAudio: {fileID: 0}
   fixedScore: 100
   deductionPerMistake: 1
@@ -1239,6 +1049,10 @@ MonoBehaviour:
   letterReadDelay: 0.12
   readAnswerBeforeConfirm: 1
   backspaceErasesWhileTyping: 1
+  enableHoldToReplayInstructions: 1
+  instructionHoldKey: 114
+  instructionHoldSeconds: 2
+  allowInstructionsOnChoiceQuestions: 1
   letterAudios:
   - {fileID: 8300000, guid: 8294307187e6f5d458c4b4ae24280e44, type: 3}
   - {fileID: 8300000, guid: fa545978e401239408b52d5b06c65fdd, type: 3}
@@ -1274,10 +1088,10 @@ MonoBehaviour:
   eraseAudio: {fileID: 8300000, guid: 50e7f299ad410a94680a900a58d61ddb, type: 3}
   emptyAnswerAudio: {fileID: 8300000, guid: 76d50affdd3217e43bcf25e4a03fced5, type: 3}
   yourAnswerIsAudio: {fileID: 8300000, guid: 48963f0cd6631014097dec17aecdcff1, type: 3}
-  typingInstructionAudio: {fileID: 8300000, guid: d5ecc03051d7b4b48b38f06d7f48d090, type: 3}
-  confirmSubmitAudio: {fileID: 8300000, guid: a7ba6cd34f92aed4d937cfd3a4b40769, type: 3}
+  typingInstructionAudio: {fileID: 8300000, guid: 04fd7a6d74b789f48afab23e873579c3, type: 3}
+  confirmSubmitAudio: {fileID: 8300000, guid: 4d5c101ec043c0b47a6a044f654351b3, type: 3}
   keepTypingAudio: {fileID: 8300000, guid: 5255f73a558b128429c12ef10d22d410, type: 3}
-  genericCompletedAudio: {fileID: 8300000, guid: 7e19778ff8938b24a8e2977beafd77af, type: 3}
+  genericCompletedAudio: {fileID: 8300000, guid: a3411f9621c0b5344a14fd7f58a84039, type: 3}
   yourScoreIsAudio: {fileID: 8300000, guid: 66bcf1c0835ab9e449c69529a7974c2e, type: 3}
   whileYourHighestScoreIsAudio: {fileID: 8300000, guid: 93aaa57f874afd8459beb294fbf5fdeb, type: 3}
   numberAudios:
@@ -1416,7 +1230,7 @@ MonoBehaviour:
     instructionAudio: {fileID: 0}
     storyLines:
     - transcript: 
-      audio: {fileID: 0}
+      audio: {fileID: 8300000, guid: c38c517889cccf543bca5dc74bfbc738, type: 3}
     recapAudio: {fileID: 0}
     recapTranscript: 
   delayAfterVoice: 0.35

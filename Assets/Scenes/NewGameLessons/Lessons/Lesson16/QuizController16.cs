@@ -20,6 +20,7 @@ using UnityEngine;
 ///   - Backspace / Back ........... NO, keep typing (while typing: erases the last character).
 ///   - Repeat (R) once ............ repeats the question.
 ///   - Repeat (R) twice ........... reads the currently typed answer aloud.
+///   - Hold R for 2 seconds ....... replays the typing instructions.
 ///
 /// Audio-only: no UI and NO text-to-speech. Plays all audio through
 /// LessonController16.PlayVoice so only one script touches the AudioSource.
@@ -173,6 +174,16 @@ public class QuizController16 : MonoBehaviour
     [Tooltip("ON: Backspace also erases a letter while typing (outside the confirmation question). OFF: only Back (Esc) erases.")]
     public bool backspaceErasesWhileTyping = true;
 
+    [Header("Replay Typing Instructions (hold R)")]
+    [Tooltip("ON: holding the key for 'Instruction Hold Seconds' replays the typing instruction audio.")]
+    public bool enableHoldToReplayInstructions = true;
+    [Tooltip("The key to hold. Should match the key BrailleMapping uses for Repeat.")]
+    public KeyCode instructionHoldKey = KeyCode.R;
+    [Tooltip("How long the key must be held, in seconds.")]
+    public float instructionHoldSeconds = 2f;
+    [Tooltip("ON: also works during Multiple Choice / True-False questions. OFF: only during Typed Answer questions.")]
+    public bool allowInstructionsOnChoiceQuestions = true;
+
     [Header("Typed Answer Audio (recorded clips only - no TTS)")]
     [Tooltip("Index 0 = a ... index 25 = z. Needs 26 entries.")]
     public List<AudioClip> letterAudios = new List<AudioClip>();
@@ -192,7 +203,7 @@ public class QuizController16 : MonoBehaviour
     public AudioClip emptyAnswerAudio;
     [Tooltip("Said before reading the typed answer. e.g. \"Your answer is\"")]
     public AudioClip yourAnswerIsAudio;
-    [Tooltip("Played once, after the first typed question. e.g. \"Type each letter, then press Enter. Press Space for a space. Press Enter again when you are done. Press R twice to hear what you typed.\"")]
+    [Tooltip("Played once, after the first typed question (and again when R is held). e.g. \"Type each letter, then press Enter. Press Space for a space. Press Enter again when you are done. Press R twice to hear what you typed.\"")]
     public AudioClip typingInstructionAudio;
     [Tooltip("Asked after Enter is pressed with no dots. e.g. \"Do you want to submit your answer? Press Enter to submit, or Backspace to keep typing.\"")]
     public AudioClip confirmSubmitAudio;
@@ -263,6 +274,10 @@ public class QuizController16 : MonoBehaviour
     private int repeatTapCount = 0;
     private Coroutine repeatTapRoutine;
 
+    // Hold-R tracking (replays the typing instructions)
+    private float repeatHoldStartTime = -1f;
+    private bool repeatHoldTriggered = false;
+
     private Coroutine flowRoutine;
 
     private struct ActiveQuestionData
@@ -313,6 +328,7 @@ public class QuizController16 : MonoBehaviour
         BrailleMapping.OnSpace -= HandleSpace;
 
         CancelRepeatTaps();
+        ResetHoldTracking();
     }
 
     private void Start()
@@ -994,6 +1010,59 @@ public class QuizController16 : MonoBehaviour
                 RunFlow(RepeatStorySection());
                 return;
         }
+    }
+
+    // ---- hold R to replay the typing instructions ------------------------------
+
+    private void Update()
+    {
+        if (!enableHoldToReplayInstructions || returningToMenu) return;
+
+        if (Input.GetKeyDown(instructionHoldKey))
+        {
+            repeatHoldStartTime = Time.unscaledTime;
+            repeatHoldTriggered = false;
+        }
+        else if (Input.GetKeyUp(instructionHoldKey))
+        {
+            ResetHoldTracking();
+        }
+        else if (repeatHoldStartTime >= 0f
+                 && !repeatHoldTriggered
+                 && Input.GetKey(instructionHoldKey)
+                 && Time.unscaledTime - repeatHoldStartTime >= instructionHoldSeconds)
+        {
+            repeatHoldTriggered = true;   // fire once per hold
+            TryReplayTypingInstructions();
+        }
+    }
+
+    private void ResetHoldTracking()
+    {
+        repeatHoldStartTime = -1f;
+        repeatHoldTriggered = false;
+    }
+
+    private void TryReplayTypingInstructions()
+    {
+        if (typingInstructionAudio == null) return;
+
+        bool allowed =
+            state == QuizState.AwaitingTypedAnswer ||
+            state == QuizState.AwaitingSubmitConfirmation ||
+            (allowInstructionsOnChoiceQuestions && state == QuizState.AwaitingAnswer);
+
+        if (!allowed) return;
+
+        // Drop any pending single/double-tap decision so it can't fire on top of the instructions.
+        CancelRepeatTaps();
+
+        if (logDebug)
+            Debug.Log("[Quiz] R held - replaying typing instructions");
+
+        // The state is left unchanged, so the learner stays in the same
+        // question / confirmation and can keep answering while it plays.
+        RunFlow(PlayClipOnly(typingInstructionAudio));
     }
 
     // ---- single vs. double press of R -----------------------------------------
