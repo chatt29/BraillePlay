@@ -795,6 +795,7 @@ GameObject:
   - component: {fileID: 1586095490}
   - component: {fileID: 1586095492}
   - component: {fileID: 1586095491}
+  - component: {fileID: 1586095493}
   m_Layer: 5
   m_Name: SoundsAround1Manager
   m_TagString: Untagged
@@ -1537,10 +1538,27 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3c53fa8cb322a1f4b95d1d14b107c123, type: 3}
   - {fileID: 8300000, guid: 5ea8dcba7df1ee443956e8813e166fd2, type: 3}
   - {fileID: 8300000, guid: 93a1cf7d9fccc35488ea83b9efdb0405, type: 3}
+  completedMessage: Great job! You finished the lesson.
+  repeatQuestionMessage: You finished the lesson. Do you want to repeat again? Press
+    Repeat to play again or Next to finish.
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   lessons:
-  - introAudio: {fileID: 8300000, guid: a524a510319f5df47b7dffbbf03d07b0, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: a524a510319f5df47b7dffbbf03d07b0, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: a524a510319f5df47b7dffbbf03d07b0, type: 3}
@@ -1548,8 +1566,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: d11036bcb47f7154fa25c58cd62c90a8, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 50d9b3275e75fc943ac5c845ef39ef5a, type: 3}
     correctAnswerIsTrue: 0
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: f3889e7d538dcf94988b4bc20e24c4f4, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: f3889e7d538dcf94988b4bc20e24c4f4, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: f3889e7d538dcf94988b4bc20e24c4f4, type: 3}
@@ -1557,8 +1581,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: 6e9a88023f64ad440a04e6036fe7238c, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: e4bf43ebcd9380f469dd87609001cb82, type: 3}
     correctAnswerIsTrue: 0
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: dda5238e90556a04088924a911205702, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: dda5238e90556a04088924a911205702, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: dda5238e90556a04088924a911205702, type: 3}
@@ -1566,8 +1596,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: ab258ebdc0d1ad24c809ce868227870c, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 6dcaeea1e494c8840808609131e0102e, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: f2d2f4ee6486339479e4f7c91435ad12, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: f2d2f4ee6486339479e4f7c91435ad12, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: f2d2f4ee6486339479e4f7c91435ad12, type: 3}
@@ -1575,8 +1611,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: 4a31482cad5b71b4cb299b3445840322, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 939b68497b152f24cb6964646319dbb3, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: 5a73b71aa890a484b96920e50b2451e4, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: 5a73b71aa890a484b96920e50b2451e4, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: 5a73b71aa890a484b96920e50b2451e4, type: 3}
@@ -1584,8 +1626,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: 8937fc304cae58b4da807b63c4fda064, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 8f06220d7f36d0e4486134b7e257a710, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: 35be361a2bcd26141b6fa3bd6fe12d4d, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: 35be361a2bcd26141b6fa3bd6fe12d4d, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: 35be361a2bcd26141b6fa3bd6fe12d4d, type: 3}
@@ -1593,8 +1641,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: e9482ca3d8b03504dbc5972363d18045, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: ef36322cf85e74b4e8bf9ef91fcf9100, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: becb976a95c1e8140bf4db7d8b00f89c, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: becb976a95c1e8140bf4db7d8b00f89c, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: becb976a95c1e8140bf4db7d8b00f89c, type: 3}
@@ -1602,8 +1656,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: bb06603f6d15577439b36bc30e87fe53, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 754951107e349e34ba99962a7325d082, type: 3}
     correctAnswerIsTrue: 0
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: fe5bc0f62f99eaa4caaf67af162508d7, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: fe5bc0f62f99eaa4caaf67af162508d7, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: fe5bc0f62f99eaa4caaf67af162508d7, type: 3}
@@ -1611,8 +1671,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: ddf8117e995af314dbf323035b7019ef, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: d6e4b3ecb43f6ad459d8aaa1f2ffd888, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: 1d77d266d1aad384a86d495602a30826, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: 1d77d266d1aad384a86d495602a30826, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: 1d77d266d1aad384a86d495602a30826, type: 3}
@@ -1620,8 +1686,14 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: c76ac1ce5e98648408b17ecb38228e0e, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 1f7ad5874a2de3748af3078a03aaedd9, type: 3}
     correctAnswerIsTrue: 0
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
-  - introAudio: {fileID: 8300000, guid: 8423f16157e123241aa1086ffdad05f0, type: 3}
+  - displayLabel: 
+    categoryLabel: BRAILLE
+    promptMessage: 
+    successMessage: 
+    wrongMessage: 
+    introAudio: {fileID: 8300000, guid: 8423f16157e123241aa1086ffdad05f0, type: 3}
     instructionAudio: {fileID: 0}
     successAudio: {fileID: 0}
     repeatAudio: {fileID: 8300000, guid: 8423f16157e123241aa1086ffdad05f0, type: 3}
@@ -1629,6 +1701,7 @@ MonoBehaviour:
     soundEffectAudio: {fileID: 8300000, guid: 23a9031232c7ae6459d68faf3b31ec7c, type: 3}
     soundQuestionAudio: {fileID: 8300000, guid: 6094bd6868fa25b4b9f14b2f7646c08d, type: 3}
     correctAnswerIsTrue: 1
+    supportMessage: 
     supportAudio: {fileID: 8300000, guid: c88ea2b05b9d55b4f990efef5a6e024e, type: 3}
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 0
@@ -1656,10 +1729,53 @@ MonoBehaviour:
   welcomeAudio: {fileID: 8300000, guid: f2e61ad263fbfe84ab065c3895d261ba, type: 3}
   letsLearnAudio: {fileID: 0}
   repeatLessonAudio: {fileID: 8300000, guid: 5a3d754d3b6835f4ca2c5b697e9a81bc, type: 3}
+  mainMenuSceneName: GameMenu
+  backToMenuAudio: {fileID: 0}
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   lessonPages:
-  - lessonAudio: {fileID: 8300000, guid: e852f5ee6a510db48a0b2c727625dcdd, type: 3}
+  - title: 
+    lessonText: 
+    lessonAudio: {fileID: 8300000, guid: e852f5ee6a510db48a0b2c727625dcdd, type: 3}
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 0.08
+  logDebug: 1
+--- !u!114 &1586095493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bacacb94daeaf3841a1c5422bae1b773, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController1WithBack
+  quizController: {fileID: 0}
+  voiceAudioSource: {fileID: 0}
+  welcomeAudio: {fileID: 0}
+  letsLearnAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 0}
+  mainMenuSceneName: GameMenu
+  backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
+  lessonPages: []
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 2
   logDebug: 1
 --- !u!1 &1873085816
 GameObject:
