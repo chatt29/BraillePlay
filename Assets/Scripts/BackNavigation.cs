@@ -1,48 +1,91 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Global BACK button. HOLD Back for 3 seconds (the controller's BACK button sends Backspace;
-/// Escape also works on a normal keyboard) and the game returns to the previous scene.
-/// A short press does nothing here, so Backspace keeps working as Delete / No.
+/// Global BACK button with a spoken confirmation.
 ///
-/// - Creates itself when the game starts and survives scene changes. No setup needed:
-///   just put this file anywhere in Assets (do NOT attach it to an object).
-/// - Runs before every other script (execution order -10000), so it takes priority.
-/// - Remembers the scenes you visited, so Back works like a browser back button.
-/// - Scenes must be listed in File > Build Settings (Scenes In Build).
+///   1. HOLD Back for 3 seconds (the controller's BACK button sends Backspace;
+///      Escape also works on a keyboard).
+///   2. A recorded question plays:
+///        - LPLogOut                 (when you are leaving a "logout" scene, see LogoutFromScenes)
+///        - LPGoBackToPreviousPage   (everywhere else)
+///   3. Press ENTER = yes (go back), press BACK = no (stay).  Press R to hear the question again.
+///
+/// While the question is open, everything else is frozen: other audio is paused and
+/// BrailleMapping ignores the keys, so Enter/Back only answer the question.
+///
+/// Setup: put this file anywhere in Assets (do NOT attach it to an object), and put the two
+/// audio files named LPLogOut and LPGoBackToPreviousPage directly in a folder called
+/// "Resources" (Assets/Resources). Scenes must be in File > Build Settings.
 /// </summary>
 [DefaultExecutionOrder(-10000)]
 public class BackNavigation : MonoBehaviour
 {
     public static BackNavigation Instance { get; private set; }
 
+    // -------------------------------------------------------------
+    // SETTINGS (change from any script if you need to)
+    // -------------------------------------------------------------
+
     /// <summary>Set to false to temporarily turn Back off (for example during a cutscene).</summary>
     public static bool Enabled = true;
 
-    /// <summary>Keys that trigger Back. Change at runtime if you need to.</summary>
+    /// <summary>Keys that mean Back / No.</summary>
     public static KeyCode[] BackKeys = { KeyCode.Backspace, KeyCode.Escape };
 
-    /// <summary>How long (seconds) the Back button must be held before it goes back.</summary>
+    /// <summary>Keys that mean Yes.</summary>
+    public static KeyCode[] ConfirmKeys = { KeyCode.Return, KeyCode.KeypadEnter };
+
+    /// <summary>Press this while the question is open to hear it again.</summary>
+    public static KeyCode RepeatKey = KeyCode.R;
+
+    /// <summary>How long (seconds) Back must be held before the question plays.</summary>
     public static float HoldSeconds = 3f;
 
-    /// <summary>0 to 1: how far through the hold the player is (use it for a sound or progress bar).</summary>
-    public static float HoldProgress { get; private set; }
+    /// <summary>false = go back right away after the hold, with no question.</summary>
+    public static bool ConfirmBeforeGoingBack = true;
 
-    /// <summary>True during the frame the hold finished and Back fired.</summary>
-    public static bool BackPressedThisFrame { get; private set; }
+    /// <summary>Audio file names (without extension) inside a Resources folder.</summary>
+    public static string GoBackClipName = "LPGoBackToPreviousPage";
+    public static string LogoutClipName = "LPLogOut";
 
     /// <summary>
-    /// Optional: for pages that are panels inside one scene. Return true if your page
-    /// handled Back itself (for example closed a panel). Return false to go back a scene.
-    /// Leave null if you want Back to ALWAYS go to the previous scene.
+    /// If the CURRENT scene is in this list, going back means logging out, so the logout
+    /// question plays. Put the name of your logged-in home scene here.
+    /// </summary>
+    public static List<string> LogoutFromScenes = new List<string> { "GameMenu" };
+
+    // -------------------------------------------------------------
+    // STATE FOR OTHER SCRIPTS
+    // -------------------------------------------------------------
+
+    /// <summary>0 to 1: how far through the hold the player is.</summary>
+    public static float HoldProgress { get; private set; }
+
+    /// <summary>True during the frame the hold finished.</summary>
+    public static bool BackPressedThisFrame { get; private set; }
+
+    /// <summary>True while the question is open. Scripts that read keys themselves should do nothing then.</summary>
+    public static bool PromptActive { get; private set; }
+
+    /// <summary>
+    /// Optional: for pages that are panels inside one scene. Return true if your page handled
+    /// Back itself. Return false to go back a scene. Leave null to always go back a scene.
     /// </summary>
     public static Func<bool> PageBackHandler;
 
+    /// <summary>Fires when the player confirmed LOG OUT (sign the user out here).</summary>
+    public static event Action OnLogout;
+
     /// <summary>Fires after Back loads a previous scene (argument = its build index).</summary>
     public static event Action<int> OnWentBack;
+
+    // -------------------------------------------------------------
+    // INTERNALS
+    // -------------------------------------------------------------
 
     private const int MaxHistory = 32;
 
@@ -51,6 +94,13 @@ public class BackNavigation : MonoBehaviour
     private bool goingBack;
     private float holdTimer;
     private bool holdFired;
+
+    private AudioSource promptSource;
+    private AudioClip promptClip;
+    private bool promptIsLogout;
+    private bool promptEnding;
+    private bool savedListenerPause;
+    private BrailleMapping brailleToRestore;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -70,6 +120,12 @@ public class BackNavigation : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        promptSource = gameObject.AddComponent<AudioSource>();
+        promptSource.playOnAwake = false;
+        promptSource.loop = false;
+        promptSource.spatialBlend = 0f;
+        promptSource.ignoreListenerPause = true;   // still plays while everything else is paused
+
         currentIndex = SceneManager.GetActiveScene().buildIndex;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -78,6 +134,13 @@ public class BackNavigation : MonoBehaviour
     {
         if (Instance == this)
         {
+            if (PromptActive)
+            {
+                AudioListener.pause = savedListenerPause;
+                if (brailleToRestore != null) brailleToRestore.enabled = true;
+                PromptActive = false;
+            }
+
             SceneManager.sceneLoaded -= OnSceneLoaded;
             Instance = null;
         }
@@ -86,6 +149,10 @@ public class BackNavigation : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (mode != LoadSceneMode.Single) return;
+
+        // Some other script changed scene while the question was open: close it.
+        if (PromptActive && !promptEnding)
+            EndPrompt(false);
 
         // Remember the scene we just left (unless we got here by pressing Back,
         // or it is the same scene reloading).
@@ -100,11 +167,21 @@ public class BackNavigation : MonoBehaviour
         currentIndex = scene.buildIndex;
     }
 
+    // -------------------------------------------------------------
+    // UPDATE
+    // -------------------------------------------------------------
+
     private void Update()
     {
         BackPressedThisFrame = false;
 
-        if (!Enabled || !BackKeyHeld())
+        if (PromptActive)
+        {
+            UpdatePrompt();
+            return;
+        }
+
+        if (!Enabled || !AnyKeyHeld(BackKeys))
         {
             // Released (or turned off): reset, so the next hold starts from zero
             holdTimer = 0f;
@@ -113,7 +190,7 @@ public class BackNavigation : MonoBehaviour
             return;
         }
 
-        // Already went back for this hold: wait for the button to be released
+        // Already handled this hold: wait for the button to be released
         if (holdFired) return;
 
         holdTimer += Time.unscaledDeltaTime;
@@ -124,15 +201,12 @@ public class BackNavigation : MonoBehaviour
         holdFired = true;
         BackPressedThisFrame = true;
 
-        if (PageBackHandler != null && PageBackHandler())
-            return;
-
-        GoBack();
+        RequestBack();
     }
 
-    private static bool BackKeyHeld()
+    private static bool AnyKeyHeld(KeyCode[] keys)
     {
-        foreach (KeyCode key in BackKeys)
+        foreach (KeyCode key in keys)
         {
             if (Input.GetKey(key))
                 return true;
@@ -140,29 +214,192 @@ public class BackNavigation : MonoBehaviour
         return false;
     }
 
-    /// <summary>Go back one scene. You can also call this from a UI button.</summary>
+    private static bool AnyKeyDown(KeyCode[] keys)
+    {
+        foreach (KeyCode key in keys)
+        {
+            if (Input.GetKeyDown(key))
+                return true;
+        }
+        return false;
+    }
+
+    // -------------------------------------------------------------
+    // GOING BACK
+    // -------------------------------------------------------------
+
+    /// <summary>Back WITH the spoken question (what the 3-second hold does). Can be called from UI too.</summary>
+    public static void RequestBack()
+    {
+        if (Instance != null)
+            Instance.DoRequestBack();
+    }
+
+    /// <summary>Back immediately, with no question.</summary>
     public static void GoBack()
     {
         if (Instance != null)
             Instance.DoBack();
     }
 
-    private void DoBack()
+    private void DoRequestBack()
     {
-        while (history.Count > 0)
+        if (PageBackHandler != null && PageBackHandler())
+            return;
+
+        if (PeekPrevious() < 0)
         {
-            int previous = history[history.Count - 1];
-            history.RemoveAt(history.Count - 1);
-
-            if (previous == currentIndex || previous < 0)
-                continue;
-
-            goingBack = true;
-            SceneManager.LoadScene(previous);
-            OnWentBack?.Invoke(previous);
+            Debug.Log("[BackNavigation] No previous scene to go back to.");
             return;
         }
 
-        Debug.Log("[BackNavigation] No previous scene to go back to.");
+        bool logout = LogoutFromScenes != null &&
+                      LogoutFromScenes.Contains(SceneManager.GetActiveScene().name);
+
+        if (!ConfirmBeforeGoingBack)
+        {
+            if (logout) OnLogout?.Invoke();
+            DoBack();
+            return;
+        }
+
+        string clipName = logout ? LogoutClipName : GoBackClipName;
+        AudioClip clip = Resources.Load<AudioClip>(clipName);
+
+        if (clip == null)
+        {
+            Debug.LogWarning("[BackNavigation] Audio '" + clipName + "' not found. Put it directly in " +
+                             "Assets/Resources. Going back without asking.");
+            if (logout) OnLogout?.Invoke();
+            DoBack();
+            return;
+        }
+
+        StartPrompt(logout, clip);
+    }
+
+    // Returns the previous scene's build index, or -1 if there is none.
+    private int PeekPrevious()
+    {
+        while (history.Count > 0)
+        {
+            int index = history[history.Count - 1];
+
+            if (index >= 0 && index != currentIndex)
+                return index;
+
+            history.RemoveAt(history.Count - 1);
+        }
+
+        return -1;
+    }
+
+    private void DoBack()
+    {
+        int previous = PeekPrevious();
+
+        if (previous < 0)
+        {
+            Debug.Log("[BackNavigation] No previous scene to go back to.");
+            return;
+        }
+
+        history.RemoveAt(history.Count - 1);
+
+        goingBack = true;
+        SceneManager.LoadScene(previous);
+        OnWentBack?.Invoke(previous);
+    }
+
+    // -------------------------------------------------------------
+    // THE SPOKEN QUESTION
+    // -------------------------------------------------------------
+
+    private void StartPrompt(bool logout, AudioClip clip)
+    {
+        PromptActive = true;
+        promptEnding = false;
+        promptIsLogout = logout;
+        promptClip = clip;
+
+        // Freeze everything else: pause all other audio and stop BrailleMapping reading keys
+        savedListenerPause = AudioListener.pause;
+        AudioListener.pause = true;
+
+        BrailleMapping braille = BrailleMapping.Instance;
+        if (braille != null && braille.enabled)
+        {
+            braille.enabled = false;
+            brailleToRestore = braille;
+        }
+
+        PlayPromptClip();
+    }
+
+    private void UpdatePrompt()
+    {
+        if (promptEnding) return;
+
+        if (AnyKeyDown(ConfirmKeys))
+        {
+            EndPrompt(true);
+            return;
+        }
+
+        if (AnyKeyDown(BackKeys))
+        {
+            EndPrompt(false);
+            return;
+        }
+
+        if (Input.GetKeyDown(RepeatKey))
+            PlayPromptClip();
+    }
+
+    private void PlayPromptClip()
+    {
+        if (promptSource == null || promptClip == null) return;
+
+        promptSource.Stop();
+        promptSource.clip = promptClip;
+        promptSource.volume = 1f;
+        promptSource.Play();
+    }
+
+    private void EndPrompt(bool confirmed)
+    {
+        promptEnding = true;
+
+        if (promptSource != null)
+            promptSource.Stop();
+
+        // The player may still be holding Back: make them release it before a new hold counts
+        holdFired = true;
+        holdTimer = 0f;
+        HoldProgress = 0f;
+
+        if (confirmed)
+        {
+            if (promptIsLogout) OnLogout?.Invoke();
+            DoBack();
+        }
+
+        StartCoroutine(RestoreAfterFrame());
+    }
+
+    // Wait one frame before un-freezing, so the key that answered the question
+    // is not also read by BrailleMapping (for example Back would fire "Delete / No").
+    private IEnumerator RestoreAfterFrame()
+    {
+        yield return null;
+
+        AudioListener.pause = savedListenerPause;
+
+        if (brailleToRestore != null)
+            brailleToRestore.enabled = true;
+
+        brailleToRestore = null;
+        promptEnding = false;
+        PromptActive = false;
     }
 }
