@@ -2294,6 +2294,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1586095473}
   m_Enabled: 1
   m_EditorHideFlags: 0
+<<<<<<< HEAD
   m_Script: {fileID: 11500000, guid: dfa3560deb5c5684fa567c54ed0de221, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LessonController11WithBack
@@ -2327,6 +2328,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 1586095473}
   m_Enabled: 1
   m_EditorHideFlags: 0
+=======
+>>>>>>> ab94183a4ed45dbddd021b5f006e1379e84bd3f4
   m_Script: {fileID: 11500000, guid: 4567413ce2987a64b9c79dbfd726b204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrailleMapping
