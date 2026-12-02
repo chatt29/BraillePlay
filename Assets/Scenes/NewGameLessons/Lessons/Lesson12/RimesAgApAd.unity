@@ -1392,7 +1392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuizController12
   lessonController: {fileID: 1586095495}
-  resultReporter: {fileID: 0}
+  resultReporter: {fileID: 1839379608}
   fixedScore: 100
   deductionPerMistake: 1
   highScoreKey: BrailleSoundsAroundHighScore
@@ -1770,7 +1770,7 @@ MonoBehaviour:
   repeatKey: 114
   submitKey: 13
   deleteOrNoKey: 8
-  yesOrNextKey: 32
+  yesOrNextKey: 13
   loginKey: 13
   spaceKey: 32
   correctKey: 49
@@ -1817,7 +1817,9 @@ MonoBehaviour:
   ySound: {fileID: 8300000, guid: ec02faf8562a72f498ce461942d051b6, type: 3}
   zSound: {fileID: 8300000, guid: a6a8fb7b76c323a408462cab122c705b, type: 3}
   letterSoundVolume: 1.5
-  otherDefaultPatternSounds: []
+  otherDefaultPatternSounds:
+  - pattern: 000001
+    sound: {fileID: 8300000, guid: 75f3e6330118aa149ae4b6c7a035a208, type: 3}
   otherPatternSoundVolume: 1.5
   leftEarPan: -1
   rightEarPan: 1

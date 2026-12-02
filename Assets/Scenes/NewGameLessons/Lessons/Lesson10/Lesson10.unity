@@ -1570,7 +1570,7 @@ MonoBehaviour:
   deductionPerMistake: 1
   mistakesPerDeduction: 3
   highScoreKey: Lesson10HighScore
-  resultReporter: {fileID: 0}
+  resultReporter: {fileID: 1992847402}
   resetMistakesAfterSupport: 1
   mistakesBeforeSupport: 3
   repeatStoryPromptMessage: 
@@ -1642,7 +1642,7 @@ MonoBehaviour:
   repeatKey: 114
   submitKey: 13
   deleteOrNoKey: 8
-  yesOrNextKey: 32
+  yesOrNextKey: 13
   loginKey: 13
   spaceKey: 32
   correctKey: 49

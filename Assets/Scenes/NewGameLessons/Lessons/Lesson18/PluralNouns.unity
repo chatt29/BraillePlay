@@ -745,11 +745,11 @@ GameObject:
   m_Component:
   - component: {fileID: 1586095474}
   - component: {fileID: 1586095478}
+  - component: {fileID: 1586095495}
   - component: {fileID: 1586095491}
   - component: {fileID: 1586095492}
   - component: {fileID: 1586095493}
   - component: {fileID: 1586095494}
-  - component: {fileID: 1586095495}
   m_Layer: 5
   m_Name: Lesson18Manager
   m_TagString: Untagged
@@ -1195,7 +1195,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuizController18
   lessonController: {fileID: 1586095494}
-  resultReporter: {fileID: 0}
+  resultReporter: {fileID: 1304746002}
   lessonQuizzes:
   - lessonName: 
     questions: []
@@ -1248,8 +1248,8 @@ MonoBehaviour:
   deductionPerMistake: 1
   wrongAnswersPerDeduction: 3
   highScoreKey: Lesson18HighScore
-  genericCorrectAudio: {fileID: 0}
-  genericTryAgainAudio: {fileID: 0}
+  genericCorrectAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+  genericTryAgainAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
   enableRepeatStoryPrompt: 0
   repeatStoryPromptAudio: {fileID: 0}
   repeatQuestionConfirmAudio: {fileID: 0}
@@ -1305,10 +1305,10 @@ MonoBehaviour:
   eraseAudio: {fileID: 8300000, guid: 50e7f299ad410a94680a900a58d61ddb, type: 3}
   emptyAnswerAudio: {fileID: 8300000, guid: 76d50affdd3217e43bcf25e4a03fced5, type: 3}
   yourAnswerIsAudio: {fileID: 8300000, guid: 48963f0cd6631014097dec17aecdcff1, type: 3}
-  typingInstructionAudio: {fileID: 0}
+  typingInstructionAudio: {fileID: 8300000, guid: 04fd7a6d74b789f48afab23e873579c3, type: 3}
   confirmSubmitAudio: {fileID: 8300000, guid: 4d5c101ec043c0b47a6a044f654351b3, type: 3}
   keepTypingAudio: {fileID: 8300000, guid: 5255f73a558b128429c12ef10d22d410, type: 3}
-  genericCompletedAudio: {fileID: 0}
+  genericCompletedAudio: {fileID: 8300000, guid: de8a49291659b29419caadd6146d1ba8, type: 3}
   yourScoreIsAudio: {fileID: 8300000, guid: 66bcf1c0835ab9e449c69529a7974c2e, type: 3}
   whileYourHighestScoreIsAudio: {fileID: 8300000, guid: 93aaa57f874afd8459beb294fbf5fdeb, type: 3}
   numberAudios:
@@ -1471,7 +1471,7 @@ MonoBehaviour:
   repeatKey: 114
   submitKey: 13
   deleteOrNoKey: 8
-  yesOrNextKey: 32
+  yesOrNextKey: 13
   loginKey: 13
   spaceKey: 32
   correctKey: 49

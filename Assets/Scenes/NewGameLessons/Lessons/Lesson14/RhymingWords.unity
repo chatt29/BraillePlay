@@ -616,7 +616,22 @@ MonoBehaviour:
   yourScoreIsAudio: {fileID: 0}
   whileYourHighestScoreIsAudio: {fileID: 0}
   numberAudios: []
-  quizQuestions: []
+  quizQuestions:
+  - targetWord: 
+    choiceAWord: 
+    choiceBWord: 
+    choiceCWord: 
+    introAudio: {fileID: 0}
+    instructionAudio: {fileID: 0}
+    successAudio: {fileID: 0}
+    supportAudio: {fileID: 0}
+    targetWordAudio: {fileID: 0}
+    questionPromptAudio: {fileID: 0}
+    choiceAAudio: {fileID: 0}
+    choiceBAudio: {fileID: 0}
+    choiceCAudio: {fileID: 0}
+    answerInstructionAudio: {fileID: 0}
+    correctChoice: 0
   fixedScore: 100
   deductionPerMistake: 1
   highScoreKey: BrailleRhymeHighScore
@@ -646,7 +661,10 @@ MonoBehaviour:
   endOfLessonAudio: {fileID: 0}
   endOfLessonPromptMessage: You have completed the lesson. Press Space to begin the
     Quiz, or press R to listen to the lesson again.
-  lessonPages: []
+  lessonPages:
+  - title: 
+    lessonText: 
+    lessonAudio: {fileID: 0}
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
   logDebug: 1

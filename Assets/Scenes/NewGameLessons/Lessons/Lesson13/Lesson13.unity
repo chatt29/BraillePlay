@@ -1253,7 +1253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuizController13
   lessonController: {fileID: 1586095488}
-  resultReporter: {fileID: 0}
+  resultReporter: {fileID: 1304746002}
   lessonQuizzes:
   - lessonName: 
     questions:
