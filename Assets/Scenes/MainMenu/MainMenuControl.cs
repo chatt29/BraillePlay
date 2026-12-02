@@ -1,10 +1,24 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using TMPro;
 
+/// <summary>
+/// Main menu with UI (buttons + prince speech bubble) and the same audio flow
+/// as AudioMainMenu: Greeting -> Instructions -> Menu.
+///
+/// Input comes from BrailleMapping's static events:
+///   OnUp / OnDown      : previous / next item (wraps around)
+///   OnRight / OnSubmit : select current item (also skips the intro)
+///   OnLeft / OnRepeat  : replay the instructions, then re-announce the item
+///
+/// All voice comes from your recorded clips. The text fields are only
+/// subtitles shown in the speech bubble.
+/// </summary>
+[RequireComponent(typeof(AudioSource))]
 public class MainMenuControl : MonoBehaviour
 {
     [System.Serializable]
@@ -14,26 +28,44 @@ public class MainMenuControl : MonoBehaviour
         public Button button;
 
         [Header("Scene")]
+        [Tooltip("Scene to load when selected. Must be added in File > Build Settings.")]
         public string sceneName;
 
-        [Header("Prince Speech")]
+        [Header("Prince Speech (subtitle text)")]
         [TextArea(2, 4)]
         public string selectedSpeech;
+
+        [Header("Prince Voice (your recordings)")]
+        [Tooltip("Played when this item is focused, e.g. \"Login as student\"")]
+        public AudioClip audioClip;
+
+        [Tooltip("Optional: played right before the scene loads, e.g. \"Logging in\"")]
+        public AudioClip selectedClip;
+
+        [Tooltip("Optional extra actions that run just before the scene loads")]
+        public UnityEvent onSelect;
     }
 
-    [Header("Menu Options")]
+    [Header("Menu Options (order = navigation order)")]
     public MenuOption[] options = new MenuOption[3];
 
     [Header("Prince Speech Bubble")]
     public TMP_Text speechBubbleText;
     public GameObject speechBubbleObject;
 
-    [Header("Startup Speech")]
+    [Header("Intro audio")]
+    public AudioClip greetingClip;
+    public AudioClip instructionsClip;
+
+    [Header("Intro subtitles")]
     [TextArea(2, 4)]
     public string welcomeSpeech = "Welcome to Braille Play.";
-
     [TextArea(2, 4)]
     public string instructionSpeech = "Use up and down to choose an option. Press submit to select.";
+
+    [Header("Optional feedback sounds")]
+    public AudioClip moveSound;
+    public AudioClip wrapSound;
 
     [Header("Selection Visual Effect")]
     public Color normalColor = Color.white;
@@ -41,91 +73,258 @@ public class MainMenuControl : MonoBehaviour
     public Vector3 normalScale = Vector3.one;
     public Vector3 selectedScale = new Vector3(1.08f, 1.08f, 1f);
 
-    [Header("Timing")]
+    [Header("Behaviour")]
+    public bool wrapAround = true;
+    public bool allowSkipIntro = true;
+    [Tooltip("Seconds of silence before the greeting starts")]
     public float startupDelay = 0.5f;
-    public float enableButtonsAfterSeconds = 3.5f;
+    [Tooltip("Seconds of silence between greeting and instructions")]
+    public float pauseBetweenClips = 0.4f;
+    [Tooltip("Used only if no intro clips are assigned yet (so you can test without recordings)")]
+    public float introFallbackSeconds = 3.5f;
 
     [Header("Keyboard Backup")]
     public KeyCode keyboardUp = KeyCode.UpArrow;
     public KeyCode keyboardDown = KeyCode.DownArrow;
     public KeyCode keyboardSubmit = KeyCode.Return;
+    public KeyCode keyboardRepeat = KeyCode.R;
 
     [Header("Direction Fix")]
     [Tooltip("Turn this ON if pressing Down goes up, or pressing Up goes down.")]
     public bool flipVerticalInput = true;
 
-    private int currentIndex = 0;
-    private bool menuEnabled = false;
+    private enum State { Intro, Menu, Busy }
+
+    private AudioSource audioSource;
+    private State state = State.Intro;
+    private int index = -1;
+    private Coroutine running;
 
     private void Awake()
     {
-        DisableAllButtons();
-    }
+        audioSource = GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+        audioSource.spatialBlend = 0f;
 
-    private void Start()
-    {
-        StartCoroutine(StartMainMenuSequence());
+        DisableAllButtons();
+        ClearSelectionEffect();
     }
 
     private void OnEnable()
     {
-        BrailleMapping.OnUp += HandleUpInput;
-        BrailleMapping.OnDown += HandleDownInput;
-        BrailleMapping.OnSubmit += SelectCurrentOption;
-        BrailleMapping.OnLogin += SelectCurrentOption;
-        BrailleMapping.OnRepeat += RepeatCurrentOption;
+        BrailleMapping.OnUp += HandleUp;
+        BrailleMapping.OnDown += HandleDown;
+        BrailleMapping.OnLeft += HandleReplay;
+        BrailleMapping.OnRepeat += HandleReplay;
+        BrailleMapping.OnRight += HandleSelect;
+        BrailleMapping.OnSubmit += HandleSelect;
+        BrailleMapping.OnLogin += HandleSelect;
     }
 
     private void OnDisable()
     {
-        BrailleMapping.OnUp -= HandleUpInput;
-        BrailleMapping.OnDown -= HandleDownInput;
-        BrailleMapping.OnSubmit -= SelectCurrentOption;
-        BrailleMapping.OnLogin -= SelectCurrentOption;
-        BrailleMapping.OnRepeat -= RepeatCurrentOption;
+        BrailleMapping.OnUp -= HandleUp;
+        BrailleMapping.OnDown -= HandleDown;
+        BrailleMapping.OnLeft -= HandleReplay;
+        BrailleMapping.OnRepeat -= HandleReplay;
+        BrailleMapping.OnRight -= HandleSelect;
+        BrailleMapping.OnSubmit -= HandleSelect;
+        BrailleMapping.OnLogin -= HandleSelect;
+    }
 
+    private void Start()
+    {
+        running = StartCoroutine(IntroRoutine());
     }
 
     private void Update()
     {
-        if (!menuEnabled)
-            return;
-
-        if (Input.GetKeyDown(keyboardUp))
-            HandleUpInput();
-
-        if (Input.GetKeyDown(keyboardDown))
-            HandleDownInput();
-
-        if (Input.GetKeyDown(keyboardSubmit))
-            SelectCurrentOption();
+        if (Input.GetKeyDown(keyboardUp)) HandleUp();
+        if (Input.GetKeyDown(keyboardDown)) HandleDown();
+        if (Input.GetKeyDown(keyboardSubmit)) HandleSelect();
+        if (Input.GetKeyDown(keyboardRepeat)) HandleReplay();
     }
 
-    private IEnumerator StartMainMenuSequence()
-    {
-        menuEnabled = false;
-        DisableAllButtons();
-        ClearSelectionEffect();
+    // ------------------------------------------------------------------
+    // Input handlers
+    // ------------------------------------------------------------------
 
+    private void HandleUp()
+    {
+        if (state != State.Menu) return;
+        Move(flipVerticalInput ? +1 : -1);
+    }
+
+    private void HandleDown()
+    {
+        if (state != State.Menu) return;
+        Move(flipVerticalInput ? -1 : +1);
+    }
+
+    private void HandleReplay()
+    {
+        if (state == State.Menu) Replay();
+    }
+
+    private void HandleSelect()
+    {
+        if (state == State.Intro && allowSkipIntro) SkipIntro();
+        else if (state == State.Menu) Select();
+    }
+
+    // ------------------------------------------------------------------
+    // Flow
+    // ------------------------------------------------------------------
+
+    private IEnumerator IntroRoutine()
+    {
+        state = State.Intro;
+        DisableAllButtons();
         ShowSpeechBubble(true);
 
-        yield return new WaitForSeconds(startupDelay);
+        if (startupDelay > 0f) yield return new WaitForSecondsRealtime(startupDelay);
 
-        PrinceSpeak(welcomeSpeech + " " + instructionSpeech);
+        if (greetingClip == null && instructionsClip == null)
+        {
+            // No recordings yet: show subtitle and wait so the scene is still testable.
+            ShowSubtitle(welcomeSpeech + " " + instructionSpeech);
+            yield return new WaitForSecondsRealtime(introFallbackSeconds);
+        }
+        else
+        {
+            ShowSubtitle(welcomeSpeech);
+            yield return PlayAndWait(greetingClip);
 
-        yield return new WaitForSeconds(enableButtonsAfterSeconds);
+            if (pauseBetweenClips > 0f) yield return new WaitForSecondsRealtime(pauseBetweenClips);
 
-        menuEnabled = true;
-        EnableAllButtons();
+            ShowSubtitle(instructionSpeech);
+            yield return PlayAndWait(instructionsClip);
+        }
 
-        currentIndex = 0;
-        SelectOption(0, true);
+        EnterMenu();
     }
+
+    private void SkipIntro()
+    {
+        if (running != null) StopCoroutine(running);
+        audioSource.Stop();
+        EnterMenu();
+    }
+
+    private void EnterMenu()
+    {
+        state = State.Menu;
+        EnableAllButtons();
+        index = 0;
+        FocusItem(index);
+    }
+
+    private void Replay()
+    {
+        if (running != null) StopCoroutine(running);
+        running = StartCoroutine(ReplayRoutine());
+    }
+
+    private IEnumerator ReplayRoutine()
+    {
+        state = State.Busy;
+        ShowSubtitle(instructionSpeech);
+        yield return PlayAndWait(instructionsClip);
+        state = State.Menu;
+        FocusItem(index);
+    }
+
+    // ------------------------------------------------------------------
+    // Navigation
+    // ------------------------------------------------------------------
+
+    private void Move(int direction)
+    {
+        if (options == null || options.Length == 0) return;
+
+        int next = index + direction;
+        bool wrapped = false;
+
+        if (next < 0 || next >= options.Length)
+        {
+            if (!wrapAround)
+            {
+                FocusItem(index); // edge: just re-announce where they are
+                return;
+            }
+            next = (next + options.Length) % options.Length;
+            wrapped = true;
+        }
+
+        index = next;
+
+        AudioClip feedback = wrapped && wrapSound != null ? wrapSound : moveSound;
+        FocusItem(index);
+        if (feedback != null) audioSource.PlayOneShot(feedback);
+    }
+
+    /// <summary>Highlights the item, updates the subtitle and plays its focus clip.</summary>
+    private void FocusItem(int i)
+    {
+        if (options == null || i < 0 || i >= options.Length) return;
+
+        ClearSelectionEffect();
+        ApplySelectionEffect(i);
+
+        if (options[i] != null && options[i].button != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(options[i].button.gameObject);
+
+        if (options[i] == null) return;
+
+        ShowSubtitle(options[i].selectedSpeech);
+        Play(options[i].audioClip);
+    }
+
+    // ------------------------------------------------------------------
+    // Selection
+    // ------------------------------------------------------------------
+
+    private void Select()
+    {
+        if (options == null || index < 0 || index >= options.Length) return;
+        if (options[index] == null) return;
+        if (running != null) StopCoroutine(running);
+        running = StartCoroutine(SelectRoutine(options[index]));
+    }
+
+    private IEnumerator SelectRoutine(MenuOption item)
+    {
+        state = State.Busy; // ignore input while confirming / transitioning
+
+        yield return PlayAndWait(item.selectedClip);
+
+        item.onSelect?.Invoke();
+
+        if (!string.IsNullOrEmpty(item.sceneName))
+        {
+            if (Application.CanStreamedLevelBeLoaded(item.sceneName))
+            {
+                SceneManager.LoadScene(item.sceneName);
+                yield break; // this object is destroyed with the old scene
+            }
+
+            Debug.LogError($"MainMenuControl: scene '{item.sceneName}' is not in Build Settings " +
+                           "or the name is misspelled.");
+        }
+
+        // No scene loaded: hand control back to the player.
+        yield return null;
+        state = State.Menu;
+    }
+
+    // ------------------------------------------------------------------
+    // Buttons (mouse / touch)
+    // ------------------------------------------------------------------
 
     private void DisableAllButtons()
     {
-        if (options == null)
-            return;
+        if (options == null) return;
 
         foreach (MenuOption option in options)
         {
@@ -136,150 +335,55 @@ public class MainMenuControl : MonoBehaviour
 
     private void EnableAllButtons()
     {
-        if (options == null)
-            return;
+        if (options == null) return;
 
         for (int i = 0; i < options.Length; i++)
         {
-            int index = i;
+            int captured = i;
 
-            if (options[i] == null || options[i].button == null)
-                continue;
+            if (options[i] == null || options[i].button == null) continue;
 
             options[i].button.interactable = true;
             options[i].button.onClick.RemoveAllListeners();
             options[i].button.onClick.AddListener(() =>
             {
-                SelectOption(index, true);
-                SelectCurrentOption();
+                if (state != State.Menu) return;
+
+                index = captured;
+                ClearSelectionEffect();
+                ApplySelectionEffect(index);
+                Select();
             });
         }
     }
 
-    private void HandleUpInput()
-    {
-        if (flipVerticalInput)
-            MoveDown();
-        else
-            MoveUp();
-    }
-
-    private void HandleDownInput()
-    {
-        if (flipVerticalInput)
-            MoveUp();
-        else
-            MoveDown();
-    }
-
-    private void MoveUp()
-    {
-        if (!menuEnabled)
-            return;
-
-        int nextIndex = currentIndex - 1;
-
-        if (nextIndex < 0)
-            nextIndex = options.Length - 1;
-
-        SelectOption(nextIndex, true);
-    }
-
-    private void MoveDown()
-    {
-        if (!menuEnabled)
-            return;
-
-        int nextIndex = currentIndex + 1;
-
-        if (nextIndex >= options.Length)
-            nextIndex = 0;
-
-        SelectOption(nextIndex, true);
-    }
-
-    private void SelectOption(int index, bool speak)
-    {
-        if (options == null || options.Length == 0)
-            return;
-
-        if (index < 0 || index >= options.Length)
-            return;
-
-        currentIndex = index;
-
-        ClearSelectionEffect();
-        ApplySelectionEffect(currentIndex);
-
-        if (options[currentIndex].button != null && EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(options[currentIndex].button.gameObject);
-
-        if (speak)
-            PrinceSpeak(options[currentIndex].selectedSpeech);
-    }
+    // ------------------------------------------------------------------
+    // Visuals
+    // ------------------------------------------------------------------
 
     private void ClearSelectionEffect()
     {
-        if (options == null)
-            return;
+        if (options == null) return;
 
         foreach (MenuOption option in options)
         {
-            if (option == null || option.button == null)
-                continue;
+            if (option == null || option.button == null) continue;
 
             Image image = option.button.GetComponent<Image>();
-
-            if (image != null)
-                image.color = normalColor;
+            if (image != null) image.color = normalColor;
 
             option.button.transform.localScale = normalScale;
         }
     }
 
-    private void ApplySelectionEffect(int index)
+    private void ApplySelectionEffect(int i)
     {
-        if (options[index] == null || options[index].button == null)
-            return;
+        if (options[i] == null || options[i].button == null) return;
 
-        Image image = options[index].button.GetComponent<Image>();
+        Image image = options[i].button.GetComponent<Image>();
+        if (image != null) image.color = selectedColor;
 
-        if (image != null)
-            image.color = selectedColor;
-
-        options[index].button.transform.localScale = selectedScale;
-    }
-
-    private void SelectCurrentOption()
-    {
-        if (!menuEnabled)
-            return;
-
-        if (options == null || options.Length == 0)
-            return;
-
-        MenuOption selectedOption = options[currentIndex];
-
-        if (selectedOption == null)
-            return;
-
-        PrinceSpeak("Selected. " + selectedOption.selectedSpeech);
-
-        if (!string.IsNullOrEmpty(selectedOption.sceneName))
-            SceneManager.LoadScene(selectedOption.sceneName);
-        else
-            Debug.LogWarning("No scene name assigned for selected menu option.");
-    }
-
-    private void RepeatCurrentOption()
-    {
-        if (!menuEnabled)
-            return;
-
-        if (options == null || options.Length == 0)
-            return;
-
-        PrinceSpeak(options[currentIndex].selectedSpeech);
+        options[i].button.transform.localScale = selectedScale;
     }
 
     private void ShowSpeechBubble(bool show)
@@ -288,37 +392,30 @@ public class MainMenuControl : MonoBehaviour
             speechBubbleObject.SetActive(show);
     }
 
-    private void PrinceSpeak(string message)
+    private void ShowSubtitle(string message)
     {
-        if (string.IsNullOrWhiteSpace(message))
-            return;
-
         ShowSpeechBubble(true);
 
-        if (speechBubbleText != null)
+        if (speechBubbleText != null && !string.IsNullOrWhiteSpace(message))
             speechBubbleText.text = message;
-
-        if (TTSManager.Instance != null)
-            TTSManager.Instance.Speak(message);
     }
 
-}
+    // ------------------------------------------------------------------
+    // Audio helpers
+    // ------------------------------------------------------------------
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-    private class TextToSpeechInitListener : AndroidJavaProxy
+    private void Play(AudioClip clip)
     {
-        private MainMenuControl mainMenuControl;
-
-        public TextToSpeechInitListener(MainMenuControl control)
-            : base("android.speech.tts.TextToSpeech$OnInitListener")
-        {
-            mainMenuControl = control;
-        }
-
-        public void onInit(int status)
-        {
-            if (status == 0)
-                mainMenuControl.OnTextToSpeechReady();
-        }
+        if (clip == null) return;
+        audioSource.Stop();
+        audioSource.clip = clip;
+        audioSource.Play();
     }
-#endif
+
+    private IEnumerator PlayAndWait(AudioClip clip)
+    {
+        if (clip == null) yield break;
+        Play(clip);
+        yield return new WaitForSecondsRealtime(clip.length);
+    }
+}

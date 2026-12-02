@@ -119,30 +119,37 @@ MonoBehaviour:
       sceneName: RimesItIpIgiIdInIll
       quizNumber: 1
   - lessonTitle: 'Lesson 16: Miki and Nikki'
-    titleClip: {fileID: 8300000, guid: a1c71229eb7116c46bce2fb846bf44f5, type: 3}
+    titleClip: {fileID: 8300000, guid: 0bc0bce07aa6c83469b71a7e4f4d2e29, type: 3}
     lessonNumber: 16
     quizzes:
-    - quizTitle: 'Lesson 15: Rimes Quiz'
-      sceneName: RimesItIpIgiIdInIll
+    - quizTitle: 'Lesson 16: Miki and Nikki Quiz'
+      sceneName: Miki and Nikki
       quizNumber: 1
   - lessonTitle: 'Lesson 17: Naming Words(Nouns)'
-    titleClip: {fileID: 8300000, guid: a1c71229eb7116c46bce2fb846bf44f5, type: 3}
+    titleClip: {fileID: 8300000, guid: 906552edcd302504c8c6fe6808c49026, type: 3}
     lessonNumber: 17
     quizzes:
-    - quizTitle: 'Lesson 15: Rimes Quiz'
-      sceneName: RimesItIpIgiIdInIll
+    - quizTitle: 'Lesson 17: Naming Words(Nouns) Quiz'
+      sceneName: NamingWords_Nouns
       quizNumber: 1
   - lessonTitle: 'Lesson 18: Plural Nouns'
-    titleClip: {fileID: 8300000, guid: a1c71229eb7116c46bce2fb846bf44f5, type: 3}
+    titleClip: {fileID: 8300000, guid: 2dd277bf18851d249964fc4e22b92852, type: 3}
     lessonNumber: 18
     quizzes:
-    - quizTitle: 'Lesson 15: Rimes Quiz'
-      sceneName: RimesItIpIgiIdInIll
+    - quizTitle: 'Lesson 18: Plural Nouns Quiz'
+      sceneName: PluralNouns
       quizNumber: 1
   - lessonTitle: 'Lesson 19: Sequence of Events'
-    titleClip: {fileID: 8300000, guid: a1c71229eb7116c46bce2fb846bf44f5, type: 3}
+    titleClip: {fileID: 8300000, guid: 7abe26eb55366e7428162805f78ce672, type: 3}
     lessonNumber: 19
     quizzes:
-    - quizTitle: 'Lesson 15: Rimes Quiz'
-      sceneName: RimesItIpIgiIdInIll
+    - quizTitle: 'Lesson 19: Sequence of Events Quiz'
+      sceneName: SequenceOfEvents
+      quizNumber: 1
+  - lessonTitle: 'Lesson 20: Words Showing Order of Events'
+    titleClip: {fileID: 8300000, guid: dd4d55360205c614e8b34588bdf95a27, type: 3}
+    lessonNumber: 20
+    quizzes:
+    - quizTitle: 'Lesson 20: Words Showing Order of Events Quiz'
+      sceneName: OrderOfEvent
       quizNumber: 1
