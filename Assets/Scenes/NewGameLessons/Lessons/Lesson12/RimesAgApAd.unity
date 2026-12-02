@@ -1856,6 +1856,9 @@ MonoBehaviour:
   delayAfterCorrect: 0.75
   mistakesBeforeSupport: 3
   resetMistakesAfterSupport: 1
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  doubleSpaceWindow: 0.4
   logDebug: 1
 --- !u!114 &1586095496
 MonoBehaviour:

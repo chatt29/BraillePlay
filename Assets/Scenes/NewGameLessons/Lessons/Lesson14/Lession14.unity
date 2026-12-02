@@ -119,81 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &54352916
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 54352917}
-  - component: {fileID: 54352919}
-  - component: {fileID: 54352918}
-  m_Layer: 5
-  m_Name: SampleImage
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &54352917
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54352916}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1791188412}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -22.717, y: -163.05}
-  m_SizeDelta: {x: 405.28, y: 316.04}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &54352918
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54352916}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &54352919
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54352916}
-  m_CullTransparentMesh: 1
 --- !u!1 &83132947
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,16 +209,17 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1791188412}
-  - {fileID: 2032190118}
-  - {fileID: 1559204702}
-  - {fileID: 319370322}
-  - {fileID: 1441110341}
-  - {fileID: 1697122374}
-  - {fileID: 457874545}
+  - {fileID: 1586095474}
+  - {fileID: 198172528}
+  - {fileID: 2015483308}
+  - {fileID: 1586999090}
+  - {fileID: 563796115}
+  - {fileID: 1017636390}
+  - {fileID: 494417905}
+  - {fileID: 348811517}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &163032706
+--- !u!1 &198172527
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -301,9 +227,311 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 163032707}
-  - component: {fileID: 163032709}
-  - component: {fileID: 163032708}
+  - component: {fileID: 198172528}
+  - component: {fileID: 198172529}
+  m_Layer: 0
+  m_Name: AccessibilityManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &198172528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198172527}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &198172529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198172527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17ca376137c4c5847a61688bec420d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AccessibilityManager
+  dontDestroyOnLoad: 0
+--- !u!1 &348811516
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 348811517}
+  - component: {fileID: 348811518}
+  m_Layer: 0
+  m_Name: QuizEndMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &348811517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348811516}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &348811518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348811516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e5d4e77514e77a4aa6c8ea215b9d3fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuizEndMenu
+  panel: {fileID: 348811516}
+  messageText: {fileID: 0}
+--- !u!1 &494417903
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 494417905}
+  - component: {fileID: 494417904}
+  m_Layer: 0
+  m_Name: QuizResultReporter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &494417904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494417903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca16e861051a50440bb9c3814c440e56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuizResultReporter
+  fallbackLessonNumber: 14
+  fallbackQuizNumber: 1
+  fallbackReturnSceneName: GameMenu
+  endMenu: {fileID: 348811518}
+  backHandler: {fileID: 1017636391}
+--- !u!4 &494417905
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494417903}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &563796114
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 563796115}
+  - component: {fileID: 563796116}
+  m_Layer: 0
+  m_Name: LongPressBack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &563796115
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563796114}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &563796116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563796114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6016412d895336145aed3cc8df150c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LongPressBackDetector
+  backKey: 8
+  holdSeconds: 3
+--- !u!1 &803834282
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 803834285}
+  - component: {fileID: 803834284}
+  - component: {fileID: 803834283}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &803834283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803834282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.StandaloneInputModule
+  m_SendPointerHoverToParent: 1
+  m_HorizontalAxis: Horizontal
+  m_VerticalAxis: Vertical
+  m_SubmitButton: Submit
+  m_CancelButton: Cancel
+  m_InputActionsPerSecond: 10
+  m_RepeatDelay: 0.5
+  m_ForceModuleActive: 0
+--- !u!114 &803834284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803834282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &803834285
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803834282}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1017636389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1017636390}
+  - component: {fileID: 1017636391}
+  m_Layer: 0
+  m_Name: QuizBackHandler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1017636390
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017636389}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1017636391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017636389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67c9cf01d0ca7864b81658460badd23e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuizBackHandler
+  resultReporter: {fileID: 494417904}
+  confirmOverlay: {fileID: 2015483307}
+  confirmText: {fileID: 0}
+  confirmMessage: Quit lesson? Press Enter to confirm. Press Backspace to cancel.
+--- !u!1 &1142113494
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1142113495}
+  - component: {fileID: 1142113497}
+  - component: {fileID: 1142113496}
   m_Layer: 5
   m_Name: ExitPromptText
   m_TagString: Untagged
@@ -311,32 +539,32 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &163032707
+--- !u!224 &1142113495
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 163032706}
+  m_GameObject: {fileID: 1142113494}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 331463004}
+  m_Father: {fileID: 2015483308}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 1.1077, y: 7.7548}
   m_SizeDelta: {x: 871.3504, y: 357.9792}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &163032708
+--- !u!114 &1142113496
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 163032706}
+  m_GameObject: {fileID: 1142113494}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -422,711 +650,14 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &163032709
+--- !u!222 &1142113497
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 163032706}
+  m_GameObject: {fileID: 1142113494}
   m_CullTransparentMesh: 1
---- !u!1 &319370320
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 319370322}
-  - component: {fileID: 319370321}
-  m_Layer: 0
-  m_Name: QuizResultReporter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &319370321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319370320}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca16e861051a50440bb9c3814c440e56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizResultReporter
-  fallbackLessonNumber: 14
-  fallbackQuizNumber: 1
-  fallbackReturnSceneName: GameMenu
-  endMenu: {fileID: 1697122375}
-  backHandler: {fileID: 1441110342}
---- !u!4 &319370322
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319370320}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &331463003
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 331463004}
-  - component: {fileID: 331463006}
-  - component: {fileID: 331463005}
-  m_Layer: 5
-  m_Name: QuitQuizPrompt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &331463004
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 331463003}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 163032707}
-  m_Father: {fileID: 1791188412}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 43, y: 25}
-  m_SizeDelta: {x: -564.99805, y: -418.07}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &331463005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 331463003}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -5890285294879058642, guid: f78ea27f4c97c154bb8a7d082b9e309f, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &331463006
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 331463003}
-  m_CullTransparentMesh: 1
---- !u!1 &335472240
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 335472241}
-  - component: {fileID: 335472243}
-  - component: {fileID: 335472242}
-  m_Layer: 5
-  m_Name: QuizEnd
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &335472241
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 335472240}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 481520112}
-  m_Father: {fileID: 1791188412}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 37, y: 7}
-  m_SizeDelta: {x: -702.70996, y: -266.31}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &335472242
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 335472240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -5890285294879058642, guid: f78ea27f4c97c154bb8a7d082b9e309f, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &335472243
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 335472240}
-  m_CullTransparentMesh: 1
---- !u!1 &457874544
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 457874545}
-  - component: {fileID: 457874547}
-  - component: {fileID: 457874546}
-  m_Layer: 0
-  m_Name: TTSManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &457874545
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 457874544}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &457874546
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 457874544}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebf808f2b135d84a9903d9340da983c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TTSBoundary
---- !u!114 &457874547
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 457874544}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f489b8ae2d2fca489e0d872bc18840c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TTSManager
-  speechRate: 1
-  pitch: 1
-  dontDestroyOnLoad: 0
-  debugLogs: 1
---- !u!1 &481520111
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 481520112}
-  - component: {fileID: 481520114}
-  - component: {fileID: 481520113}
-  m_Layer: 5
-  m_Name: QuizEndTxt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &481520112
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 481520111}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 335472241}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -4.4314, y: -13.294}
-  m_SizeDelta: {x: 838.1155, y: 431.0966}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &481520113
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 481520111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: New Text
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
-  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 36
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &481520114
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 481520111}
-  m_CullTransparentMesh: 1
---- !u!1 &803834282
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 803834285}
-  - component: {fileID: 803834284}
-  - component: {fileID: 803834283}
-  m_Layer: 0
-  m_Name: EventSystem
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &803834283
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803834282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.StandaloneInputModule
-  m_SendPointerHoverToParent: 1
-  m_HorizontalAxis: Horizontal
-  m_VerticalAxis: Vertical
-  m_SubmitButton: Submit
-  m_CancelButton: Cancel
-  m_InputActionsPerSecond: 10
-  m_RepeatDelay: 0.5
-  m_ForceModuleActive: 0
---- !u!114 &803834284
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803834282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
-  m_FirstSelected: {fileID: 0}
-  m_sendNavigationEvents: 1
-  m_DragThreshold: 10
---- !u!4 &803834285
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803834282}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1155271825
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1155271826}
-  - component: {fileID: 1155271828}
-  - component: {fileID: 1155271827}
-  m_Layer: 5
-  m_Name: SequenceSentence
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1155271826
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155271825}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1791188412}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 600.50116, y: -171.54}
-  m_SizeDelta: {x: 405.2832, y: 316.039}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1155271827
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155271825}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: 
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1a98abfae0e1fc34282e9b7fd0f3a427, type: 2}
-  m_sharedMaterial: {fileID: -8189821304231711609, guid: 1a98abfae0e1fc34282e9b7fd0f3a427, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 18
-  m_fontSizeMax: 150
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 12.180664, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &1155271828
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155271825}
-  m_CullTransparentMesh: 1
---- !u!1 &1441110340
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1441110341}
-  - component: {fileID: 1441110342}
-  m_Layer: 0
-  m_Name: QuizBackHandler
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1441110341
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1441110340}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1441110342
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1441110340}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67c9cf01d0ca7864b81658460badd23e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizBackHandler
-  resultReporter: {fileID: 319370321}
-  confirmOverlay: {fileID: 331463003}
-  confirmText: {fileID: 163032708}
-  confirmMessage: Quit lesson? Press Enter to confirm. Press Backspace to cancel.
---- !u!1 &1559204701
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1559204702}
-  - component: {fileID: 1559204703}
-  m_Layer: 0
-  m_Name: AccessibilityManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1559204702
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1559204701}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1559204703
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1559204701}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17ca376137c4c5847a61688bec420d76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AccessibilityManager
-  dontDestroyOnLoad: 0
 --- !u!1 &1586095473
 GameObject:
   m_ObjectHideFlags: 0
@@ -1137,12 +668,12 @@ GameObject:
   m_Component:
   - component: {fileID: 1586095474}
   - component: {fileID: 1586095478}
-  - component: {fileID: 1586095484}
-  - component: {fileID: 1586095487}
-  - component: {fileID: 1586095486}
   - component: {fileID: 1586095485}
+  - component: {fileID: 1586095486}
+  - component: {fileID: 1586095487}
+  - component: {fileID: 1586095488}
   m_Layer: 5
-  m_Name: Lesson14Manager
+  m_Name: Lesson14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1155,16 +686,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1791188412}
+  m_Father: {fileID: 83132950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 960, y: 540}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!82 &1586095478
@@ -1264,7 +795,794 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &1586095484
+--- !u!114 &1586095485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236e530e8d3d8574fb1c98032dbd435f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeechSoundsScript
+  resultReporter: {fileID: 0}
+  bubbleMessageText: {fileID: 0}
+  displayLabelText: {fileID: 0}
+  categoryText: {fileID: 0}
+  livePatternText: {fileID: 0}
+  typedWordText: {fileID: 0}
+  displayImageUI: {fileID: 0}
+  spelledWordText: {fileID: 0}
+  currentLetterPromptText: {fileID: 0}
+  answerStateImage: {fileID: 0}
+  correctStateSprite: {fileID: -4207999480553683411, guid: 4e35d4a30fee8cc4580f2983361350b4, type: 3}
+  wrongStateSprite: {fileID: 7071201414940298460, guid: bee3415c56ef4054aa185675bb6dc185, type: 3}
+  hideAnswerStateAtStart: 1
+  fixScoreText: {fileID: 0}
+  wrongScoreText: {fileID: 0}
+  totalScoreText: {fileID: 0}
+  highScoreText: {fileID: 0}
+  fixedScore: 100
+  deductionPerMistake: 1
+  highScoreKey: SpeechSoundsHighScore
+  voiceAudioSource: {fileID: 1586095478}
+  welcomeAudio: {fileID: 8300000, guid: ac7cde6b65f19b643a60a54f119e95e4, type: 3}
+  letsLearnAudio: {fileID: 8300000, guid: e0870bc6d66177f46953598e60e8e1c3, type: 3}
+  genericCorrectAudio: {fileID: 8300000, guid: 587dfae100161f646a4b8e246de58429, type: 3}
+  genericTryAgainAudio: {fileID: 8300000, guid: e4f9a5ae60016d2488f2c66cadae99b1, type: 3}
+  genericCompletedAudio: {fileID: 8300000, guid: a144a165ea517784e97550ff92a1d69b, type: 3}
+  repeatQuestionAudio: {fileID: 8300000, guid: 5ba414379afa79042a083f858dec6202, type: 3}
+  yourScoreIsAudio: {fileID: 8300000, guid: 613a4ecd64752ee4c8844d8286dca545, type: 3}
+  whileYourHighestScoreIsAudio: {fileID: 8300000, guid: 2525c179990406146becd993f00485ee, type: 3}
+  numberAudios:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 8300000, guid: a9afdf1f202626e4d815f3d339f223c4, type: 3}
+  - {fileID: 8300000, guid: 21a469d6598c3204ab82b509e42e89f8, type: 3}
+  - {fileID: 8300000, guid: 5bd190e14c182b24d9e04c61a35f3b29, type: 3}
+  - {fileID: 8300000, guid: c6f4937e92350a04a82d4bd76eef52ba, type: 3}
+  - {fileID: 8300000, guid: 701a3679a01f84e43aa1fa9d4a3c0785, type: 3}
+  - {fileID: 8300000, guid: bde38e84ced6de84cb95115723d7bdf4, type: 3}
+  - {fileID: 8300000, guid: fe9932ae0117e154d998e51d9ed611e0, type: 3}
+  - {fileID: 8300000, guid: 94091ec33fbd6b349ba6e703387e4866, type: 3}
+  - {fileID: 8300000, guid: ee8cfcb8b3588954ea24c10457255924, type: 3}
+  - {fileID: 8300000, guid: 5e889505e0e0d2a4db129b0905352109, type: 3}
+  - {fileID: 8300000, guid: 65fabefe77170f948ba6088e0e5a0f95, type: 3}
+  - {fileID: 8300000, guid: 6a0ec25b8a422c646b399ddcae7b2c62, type: 3}
+  - {fileID: 8300000, guid: 437fe84d57fc7f64cad7d56e2a8c9a89, type: 3}
+  - {fileID: 8300000, guid: 0d5771525d0e1814ab6d369e7eb1c3ba, type: 3}
+  - {fileID: 8300000, guid: 8881ea521aa0c7a4f9ae441c637350e6, type: 3}
+  - {fileID: 8300000, guid: e8c2b8bd9bd8f9e428347c57e9710cd4, type: 3}
+  - {fileID: 8300000, guid: 09027ef61068784478c1b32badf50904, type: 3}
+  - {fileID: 8300000, guid: e8c38c6593d87944187086e01dbfdb98, type: 3}
+  - {fileID: 8300000, guid: 31becc0a3e7892e468b4ac4372db4882, type: 3}
+  - {fileID: 8300000, guid: caf77e0d1f468b64ab86183d4318a7f8, type: 3}
+  - {fileID: 8300000, guid: 579c9253f6a5be6499ca8a1851d07f90, type: 3}
+  welcomeMessage: Welcome to Speech Sounds Quiz!
+  letsLearnMessage: In this quiz, you're going to type words that ends with the Rimes
+    -et, and -en. Type the word with the correct spelling.
+  completedMessage: Great job! You finished the Lesson 7, Speech Sounds.
+  repeatQuestionMessage: Do you want to repeat the quiz and try to beat your high
+    score? Press repeat to repeat or press next to continue.
+  lessonChoiceMessage: You have finished learning some of the words that ends with
+    the rimes -en, and -et. Would you like to repeat the lesson or you want to begin
+    the quiz? Press repeat to repeat the lesson or press next to begin the quiz.
+  lessonChoiceAudio: {fileID: 8300000, guid: 97da0b9e673ba8b42b07bcacc069627d, type: 3}
+  lessonPages:
+  - title: Welcome
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 0
+    informationBeats:
+    - message: Welcome to Lesson 7, Speech Sounds- RIme -en, and -et.
+      audio: {fileID: 8300000, guid: 1b3ed5287c8d81a47933d96ecfffc801, type: 3}
+    - message: In this lesson you're going to learn some words that end with the
+        Rimes -en, and -et
+      audio: {fileID: 8300000, guid: a22b8595e4800b24aa200b0f5fdf8fd1, type: 3}
+    practiceWord: 
+    requireCapitalFirstLetter: 0
+    promptMessage: 
+    promptAudio: {fileID: 0}
+    successMessage: 
+    successAudio: {fileID: 0}
+    wrongMessage: 
+    wrongAudio: {fileID: 0}
+    supportMessage: 
+    supportAudio: {fileID: 0}
+  - title: 'What is an Initial? '
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 0
+    informationBeats:
+    - message: Every word begins with an initial.
+      audio: {fileID: 8300000, guid: 05f6d96c3b65c234887df22a7f455be9, type: 3}
+    - message: The initial is the first letter of a word.
+      audio: {fileID: 8300000, guid: 27a64c3220eb59245bdc3c640058d3b4, type: 3}
+    - message: In today's lesson, every word you type will begin with a capital letter.
+      audio: {fileID: 8300000, guid: 948b552ba8c592a44b2d7b33e71c406a, type: 3}
+    practiceWord: 
+    requireCapitalFirstLetter: 0
+    promptMessage: 
+    promptAudio: {fileID: 0}
+    successMessage: 
+    successAudio: {fileID: 0}
+    wrongMessage: 
+    wrongAudio: {fileID: 0}
+    supportMessage: 
+    supportAudio: {fileID: 0}
+  - title: What is a Rime?
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 0
+    informationBeats:
+    - message: Rime, spelled R, I, M, E, is the ending part of a word.
+      audio: {fileID: 8300000, guid: c748663a2fca32d4696b146f509cc8b4, type: 3}
+    - message: 'Words with the same rime usually have similar sounds.
+
+'
+      audio: {fileID: 8300000, guid: a9fb0e4d34381764f8872336692f9cac, type: 3}
+    - message: Today, we will learn the rimes -et, and -en.
+      audio: {fileID: 8300000, guid: 25e7eb5a94839e84e91a975a3118b1fa, type: 3}
+    practiceWord: 
+    requireCapitalFirstLetter: 0
+    promptMessage: 
+    promptAudio: {fileID: 0}
+    successMessage: 
+    successAudio: {fileID: 0}
+    wrongMessage: 
+    wrongAudio: {fileID: 0}
+    supportMessage: 
+    supportAudio: {fileID: 0}
+  - title: Example
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 0
+    informationBeats:
+    - message: 'Let''s have some example words.
+
+'
+      audio: {fileID: 8300000, guid: d626f95cfebf450498ad8f2e0a89371d, type: 3}
+    practiceWord: 
+    requireCapitalFirstLetter: 0
+    promptMessage: 
+    promptAudio: {fileID: 0}
+    successMessage: 
+    successAudio: {fileID: 0}
+    wrongMessage: 
+    wrongAudio: {fileID: 0}
+    supportMessage: 
+    supportAudio: {fileID: 0}
+  - title: Jet
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The first word you're going to learn is the word Jet.
+      audio: {fileID: 8300000, guid: a32fd2ffd48becc43ad6e2874d7d059d, type: 3}
+    - message: A jet is a fast airplane that flies high in the sky.
+      audio: {fileID: 8300000, guid: 85111f954bb2dc1469981ae5d1c90b6a, type: 3}
+    - message: The word Jet begins with the initial letter J.
+      audio: {fileID: 8300000, guid: d4ef1bcd24e27a944a17cae7074f4f1d, type: 3}
+    - message: Followed up by letter e, t.
+      audio: {fileID: 8300000, guid: a1d8ec042c8272541b3617acea1dcf47, type: 3}
+    - message: Since J is the initial letter, type it as a capital letter. Remember
+        to Capitalize a letter, you have to press dot 6 before the corresponding
+        letter.
+      audio: {fileID: 8300000, guid: 4f1b6c2793a1167478b5cc89455f5183, type: 3}
+    - message: The word Jet ends with the rime -et.
+      audio: {fileID: 8300000, guid: db65b82b8a0d2f44aa0e04f50df9f5b5, type: 3}
+    practiceWord: jet
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Jet?
+    promptAudio: {fileID: 8300000, guid: 81a00a930ca4f0f44b3a4a32aa9a0f68, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Jet. Begin with a capital J, then type
+      e, and t.
+    supportAudio: {fileID: 8300000, guid: 54da8612f6c710e4db2c669b4e30ab94, type: 3}
+  - title: Wet
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The next word you're going to learn is the word Wet.
+      audio: {fileID: 8300000, guid: 59c78c0600b985c4ea0280f8cd46196d, type: 3}
+    - message: Wet means something has water on it.
+      audio: {fileID: 8300000, guid: 95aeefde9f29cfa4bb3ef649421e4444, type: 3}
+    - message: The word Wet begins with the initial letter W.
+      audio: {fileID: 8300000, guid: 14bb3c0f7ebc6544baf44ed93e984261, type: 3}
+    - message: Followed up by letter e, t.
+      audio: {fileID: 8300000, guid: a1d8ec042c8272541b3617acea1dcf47, type: 3}
+    - message: Since W is the initial letter, type it as a capital letter.
+      audio: {fileID: 8300000, guid: ce751fe4b787b7545a85e70eabe3357a, type: 3}
+    - message: The word Wet ends with the rime -et. same as Jet earlier.
+      audio: {fileID: 8300000, guid: d4789089561c7e640be09b46cebe6611, type: 3}
+    practiceWord: wet
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Wet?
+    promptAudio: {fileID: 8300000, guid: f0346054e6dd56e47855b64dd20b78ef, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Wet. Begin with a capital W, then type
+      e, and t.
+    supportAudio: {fileID: 8300000, guid: 7919613fa5484c6458efc0578087545b, type: 3}
+  - title: Net
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The next word you're going to learn is the word Net.
+      audio: {fileID: 8300000, guid: 3c04b6376c8b749458d53a00f8c31663, type: 3}
+    - message: A net is something used to catch or hold things.
+      audio: {fileID: 8300000, guid: 7ede57ec7ffec5d4fbe10798597371e2, type: 3}
+    - message: The word net begins with the initial letter N.
+      audio: {fileID: 8300000, guid: 4d1565c396b5c0e44a7c521f6d9eb7fb, type: 3}
+    - message: Followed up by letter e, t.
+      audio: {fileID: 8300000, guid: a1d8ec042c8272541b3617acea1dcf47, type: 3}
+    - message: Since N is the initial letter, type it as a capital letter.
+      audio: {fileID: 8300000, guid: 254b6420eb29708419e72af8e23cd1e6, type: 3}
+    - message: The word Net ends with the rime -et.
+      audio: {fileID: 8300000, guid: 97df62c79a4823046967a32da3d4fdef, type: 3}
+    practiceWord: net
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Net?
+    promptAudio: {fileID: 8300000, guid: 12a5f9e19d119194fbd972d4c33d4525, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Net. Begin with a capital N, then type
+      e, and t.
+    supportAudio: {fileID: 8300000, guid: d7397ebb18413e1429ccce3d127ca180, type: 3}
+  - title: Men
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The next word you're going to learn is the word Men.
+      audio: {fileID: 8300000, guid: 051078dc62f80cc438ca488ef0d8fcd6, type: 3}
+    - message: Men are grown-up boys.
+      audio: {fileID: 8300000, guid: 463ef468f56798e4aa2b5729f2ce8a1b, type: 3}
+    - message: The word Men begins with the initial letter M.
+      audio: {fileID: 8300000, guid: 098534c82a6cf484ab0ea3821eb9b468, type: 3}
+    - message: Followed up by letter e, n.
+      audio: {fileID: 8300000, guid: d189e22fe79c44d4f83caadbba85c55d, type: 3}
+    - message: Since M is the initial letter, type it as a capital letter.
+      audio: {fileID: 8300000, guid: 0e14d7c9bfc5c6742941e50fb73cd870, type: 3}
+    - message: The word Men ends with the rime -en.
+      audio: {fileID: 8300000, guid: 6e64eef097b67d440959b7c7e739e173, type: 3}
+    practiceWord: men
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Men?
+    promptAudio: {fileID: 8300000, guid: 440f546363b8b8840a67ad5fb9a0d361, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Men. Begin with a capital M, then type
+      e, and n.
+    supportAudio: {fileID: 8300000, guid: d778b359f0941ec40acfcbe4fbb2121a, type: 3}
+  - title: Hen
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The next word you're going to learn is the word Hen.
+      audio: {fileID: 8300000, guid: be0c84dcdf0b4bc40a7239b37aa4f1e8, type: 3}
+    - message: A hen is a chicken that lays eggs or a female chicken.
+      audio: {fileID: 8300000, guid: c30f992760cb02f4984ae0716381f2d9, type: 3}
+    - message: The word Hen begins with the initial letter H.
+      audio: {fileID: 8300000, guid: 2d8572a8da031964f8c3cc187d9fa6f4, type: 3}
+    - message: Followed up by letter e, n.
+      audio: {fileID: 8300000, guid: d189e22fe79c44d4f83caadbba85c55d, type: 3}
+    - message: Since H is the initial letter, type it as a capital letter.
+      audio: {fileID: 8300000, guid: 80fd600e7c567374680a2268094d4f17, type: 3}
+    - message: The word Hen ends with the rime -en.
+      audio: {fileID: 8300000, guid: 70587829519234d49af8b8e8ff4ec0f3, type: 3}
+    practiceWord: hen
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Hen?
+    promptAudio: {fileID: 8300000, guid: 54eacc6a736e25b4e8fc322a4bbd4974, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Hen. Begin with a capital H, then type
+      e, and n.
+    supportAudio: {fileID: 8300000, guid: ad3de677e5fd90a428258b2dc7e77f13, type: 3}
+  - title: Pen
+    categoryLabel: LESSON
+    lessonImage: {fileID: 0}
+    pageType: 1
+    informationBeats:
+    - message: The next word you're going to learn is the word Pen.
+      audio: {fileID: 8300000, guid: c8a042796df59cb42bac87679954c930, type: 3}
+    - message: A pen is used to write words and draw pictures.
+      audio: {fileID: 8300000, guid: 994be83df64985f4ca6d872a7356f5c6, type: 3}
+    - message: The word Pen begins with the initial letter P.
+      audio: {fileID: 8300000, guid: 59921ec3d6cca1946a7ceda4c31b5979, type: 3}
+    - message: Followed up by letter e, n.
+      audio: {fileID: 8300000, guid: d189e22fe79c44d4f83caadbba85c55d, type: 3}
+    - message: Since P is the initial letter, type it as a capital letter.
+      audio: {fileID: 8300000, guid: 35292c64a7a5e74458bdcd06edc9301d, type: 3}
+    - message: The word Pen ends with the rime -en.
+      audio: {fileID: 8300000, guid: c19455267cf16c148b36a28de9caa5d5, type: 3}
+    practiceWord: pen
+    requireCapitalFirstLetter: 1
+    promptMessage: Can you type the word Pen?
+    promptAudio: {fileID: 8300000, guid: d11f9313414759d4d87a43840c36cdd9, type: 3}
+    successMessage: That is Correct.
+    successAudio: {fileID: 8300000, guid: fe6beb06190d30148bfa826812a4af0a, type: 3}
+    wrongMessage: Wrong Answer, Please Try Again.
+    wrongAudio: {fileID: 8300000, guid: dd615f4eef83e3b49b22a11445f9b6d6, type: 3}
+    supportMessage: Remember, the word is Pen. Begin with a capital P, then type
+      e, and n.
+    supportAudio: {fileID: 8300000, guid: c15743b29a80b8b44b4ed12bca337de6, type: 3}
+  words:
+  - word: Men
+    displayImage: {fileID: -4484254831667093391, guid: ef628c7996b36824ab3c1d9466fe5edc, type: 3}
+    wordAudio: {fileID: 8300000, guid: 4453d73c28d667c4daca688a51de14d4, type: 3}
+    promptMessage: Can you spell the word men?
+    promptAudio: {fileID: 8300000, guid: a84d4876d07ba7e48acc601376db85f4, type: 3}
+    successMessage: Correct! You spelled M-E-N, men!
+    successAudio: {fileID: 8300000, guid: 447adcb1ba24ca84ba43d3b27372b050, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is men, M - E - N, Men! The men are building
+      a house.
+    supportAudio: {fileID: 8300000, guid: fc68b266adfb52e4dba1a287c7a59429, type: 3}
+    letter1Audio: {fileID: 8300000, guid: d9259e5fa3910ba4d962150ac4892068, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 80593880a49bb9c4880f0ae185f440de, type: 3}
+  - word: Jet
+    displayImage: {fileID: 8151910413271119951, guid: c2e2cdc386106524183c4ea0a85ec5cc, type: 3}
+    wordAudio: {fileID: 8300000, guid: baae9132053bbf24f8102f38616c8d1b, type: 3}
+    promptMessage: Can you spell the word jet?
+    promptAudio: {fileID: 8300000, guid: 5ca0b0dd02531a9438f417d3532360e6, type: 3}
+    successMessage: Correct! You spelled J-E-T, jet!
+    successAudio: {fileID: 8300000, guid: fa725b48542bfe64a90f1868bb4e14a2, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is jet, J - E - T, Jet! The loud jet took
+      off into the clouds.
+    supportAudio: {fileID: 8300000, guid: 259007d9c875e4a419501e817bd0fe0d, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 9ff74999cf165a149b63bd7b32ca17ad, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 9e8bf903afc6e594ea2cf24b8d591842, type: 3}
+  - word: Net
+    displayImage: {fileID: -3787186718068959810, guid: 1e649eb8b9c8f4b4ba5597a45105e0fd, type: 3}
+    wordAudio: {fileID: 8300000, guid: c164b4c9188e0bb4cb3ddfa2944107ec, type: 3}
+    promptMessage: Can you spell the word net?
+    promptAudio: {fileID: 8300000, guid: e54c5b6caa7a23c4aa32299a053191c3, type: 3}
+    successMessage: Correct! You spelled N-E-T, net!
+    successAudio: {fileID: 8300000, guid: 6273cddc7062cfb49b5c4eaaccedb34d, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is net, N - E - T, Net! We caught a fish in
+      the net.
+    supportAudio: {fileID: 8300000, guid: 0e36fe6c4ec242f46856ac7a96b0593d, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 80593880a49bb9c4880f0ae185f440de, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 9e8bf903afc6e594ea2cf24b8d591842, type: 3}
+  - word: Pen
+    displayImage: {fileID: -7336805681979244506, guid: a6ffc277f4b4d684b876ef536949ca59, type: 3}
+    wordAudio: {fileID: 8300000, guid: a5dd7c464e0835444979baa2236ba9a1, type: 3}
+    promptMessage: Can you spell the word pen?
+    promptAudio: {fileID: 8300000, guid: 79bd2bb3d15f8a249a8cda8e0691c96b, type: 3}
+    successMessage: Correct! You spelled P-E-N, pen!
+    successAudio: {fileID: 8300000, guid: 41f00acc8ed647049ab436e55fc3baee, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is pen, P - E - N, Pen! I write my name with
+      a pen.
+    supportAudio: {fileID: 8300000, guid: 91cbdb15351b5c249b2defb4377caeca, type: 3}
+    letter1Audio: {fileID: 8300000, guid: f473269573e5f5e41b029c2bcb0a6fbb, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 80593880a49bb9c4880f0ae185f440de, type: 3}
+  - word: Wet
+    displayImage: {fileID: -2403919275376931074, guid: 8bc6acf7221a4484fb85ead96169620a, type: 3}
+    wordAudio: {fileID: 8300000, guid: 48f3a2c4c30e5ae47b45f02e1cd3f92e, type: 3}
+    promptMessage: Can you spell the word wet?
+    promptAudio: {fileID: 8300000, guid: 10494532778df70459d302814074a745, type: 3}
+    successMessage: Correct! You spelled W-E-T, wet!
+    successAudio: {fileID: 8300000, guid: f15cb0d1871db7d4c8650fac04251ad4, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is wet, W - E - T, Wet! My shoes got wet in
+      the rain.
+    supportAudio: {fileID: 8300000, guid: f8269653069cf794aaedf9c321df9c27, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 5660a7814f216264e8f75ba2522f9dc5, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 9e8bf903afc6e594ea2cf24b8d591842, type: 3}
+  - word: Hen
+    displayImage: {fileID: 2004016079927036183, guid: bb4c50377874d5f4aa9431d2ed7680f8, type: 3}
+    wordAudio: {fileID: 8300000, guid: 573afdf3824270d478974442a35b2a45, type: 3}
+    promptMessage: Can you spell the word hen?
+    promptAudio: {fileID: 8300000, guid: fc1070fab1137b242b6d81fa2ea131f2, type: 3}
+    successMessage: Correct! You spelled H-E-N, hen!
+    successAudio: {fileID: 8300000, guid: f1c2775fa384d924584291b007165f75, type: 3}
+    wrongLetterMessage: That's not the right letter. Try again.
+    wrongLetterAudio: {fileID: 8300000, guid: 3ad88e614fac8254f90b7333e6f1d8d2, type: 3}
+    supportMessage: Remember, the word is hen, H - E - N, Hen! The hen laid an egg
+      in the barn.
+    supportAudio: {fileID: 8300000, guid: d0998f5b6ecf9804498657287f2aa32f, type: 3}
+    letter1Audio: {fileID: 8300000, guid: f803b2a482cd11f4dbb1a2cc19d71e64, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 50c78c43b7a61d54c8d4c130f6e6d6bf, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 80593880a49bb9c4880f0ae185f440de, type: 3}
+  delayAfterVoice: 0.2
+  noAudioTextDelay: 2
+  delayAfterCorrect: 0.5
+  mistakesBeforeSupport: 3
+  resetMistakesAfterSupport: 1
+  useTypewriterEffect: 1
+  defaultTypewriterCharacterDelay: 0.02
+  minSyncedCharacterDelay: 0.01
+  maxSyncedCharacterDelay: 0.05
+  waitForFullAudioBeforeContinuing: 1
+  logDebug: 1
+--- !u!114 &1586095486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1a918c264093494ca336e55a05dc892, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonController7
+  quizController: {fileID: 1586095487}
+  voiceAudioSource: {fileID: 1586095478}
+  lessonChoiceAudio: {fileID: 8300000, guid: 09f62f2b83e4c194faf9b2f86f032ead, type: 3}
+  genericCorrectAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+  genericTryAgainAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+  lessonPages:
+  - title: Jet
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: 1652d5db645fd3b47a5c5d27a6671c1f, type: 3}
+    practiceWord: Jet
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: edc7afef2ea47484db5fbe5dfa35d6ea, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: 5b1b9a7e537049247acb92aa22dcc454, type: 3}
+  - title: Wet
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: d3b6431a16eba3747915b3a73903873c, type: 3}
+    practiceWord: Wet
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: b90adc3980ef92a458a9a58175676270, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: c81f36bab571aa94caa6ccf4215a435e, type: 3}
+  - title: Net
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: 9ee2e9f14eb4ba04ebb7b05bdff1e08d, type: 3}
+    practiceWord: Net
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: 003c4cdac2be2a5478aa1bfc81b98006, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: 89ea5618cc199a647837ccd1a68c8a6c, type: 3}
+  - title: Men
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: eb90c171c3adb3141be7b5f0483cd6a5, type: 3}
+    practiceWord: Men
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: 692632f2584c19e47b0af0614f3c77e7, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: 1bc625595bf477e4db2a281157e44bab, type: 3}
+  - title: Hen
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: 2bbf02a307f17384799e3463d29807eb, type: 3}
+    practiceWord: Hen
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: 385931c0549a7f142a92966aa459e9a3, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: e32f5c9e0d8f2e141a7c8a96348635c7, type: 3}
+  - title: Pen
+    pageType: 1
+    informationAudio:
+    - {fileID: 8300000, guid: 217d3b86b2f8b734a9f61f09148132f0, type: 3}
+    practiceWord: Pen
+    requireCapitalFirstLetter: 1
+    promptAudio: {fileID: 8300000, guid: 85775e3e296725c4f84aa98dd4c60a48, type: 3}
+    successAudio: {fileID: 0}
+    wrongAudio: {fileID: 0}
+    supportAudio: {fileID: 8300000, guid: 4bd22e86fbfa6c94082e4f8102170daf, type: 3}
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 0
+  delayAfterCorrect: 0.75
+  mistakesBeforeSupport: 3
+  resetMistakesAfterSupport: 1
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  doubleSpaceWindow: 0.4
+  logDebug: 1
+--- !u!114 &1586095487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586095473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004ff5514e871b4418eff7cf4364aa44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuizController7
+  resultReporter: {fileID: 494417904}
+  voiceAudioSource: {fileID: 1586095478}
+  welcomeAudio: {fileID: 8300000, guid: c6fed8861efa4cc40b4e8f1ab171a353, type: 3}
+  letsLearnAudio: {fileID: 8300000, guid: 63eebc8572bbea64a94dd80e32e41478, type: 3}
+  genericCompletedAudio: {fileID: 8300000, guid: 2d33650e0fdef1f46b56798effa3b1e2, type: 3}
+  repeatQuestionAudio: {fileID: 8300000, guid: 4c90d43ee53f9db429737f553259c570, type: 3}
+  yourScoreIsAudio: {fileID: 8300000, guid: 66bcf1c0835ab9e449c69529a7974c2e, type: 3}
+  whileYourHighestScoreIsAudio: {fileID: 8300000, guid: 93aaa57f874afd8459beb294fbf5fdeb, type: 3}
+  numberAudios:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 43f410aff72c17c488478fb893c6d6e6, type: 3}
+  - {fileID: 8300000, guid: c7c557f3c289d154382e195be976bc6b, type: 3}
+  - {fileID: 8300000, guid: 132809e78afb1ef48851d3fce16a8625, type: 3}
+  - {fileID: 8300000, guid: 52a55f2f421c7e9428c6af4fbfbcf36d, type: 3}
+  - {fileID: 8300000, guid: be86b3dec11d08843b9eea233026f382, type: 3}
+  - {fileID: 8300000, guid: 59c14e7d1a819494b8b016a6e01865b3, type: 3}
+  - {fileID: 8300000, guid: 995894644242e414ea14e794b95ac657, type: 3}
+  - {fileID: 8300000, guid: 4c46b1ede1122ce489b838871abdf92b, type: 3}
+  - {fileID: 8300000, guid: 3c53fa8cb322a1f4b95d1d14b107c123, type: 3}
+  - {fileID: 8300000, guid: 5ea8dcba7df1ee443956e8813e166fd2, type: 3}
+  - {fileID: 8300000, guid: 93a1cf7d9fccc35488ea83b9efdb0405, type: 3}
+  words:
+  - word: Men
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: 577219461a3172c4cab25e5d8adf4a88, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: 1bc625595bf477e4db2a281157e44bab, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 5bf7cc555d139e94d948483a3ca9eb95, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3b342f07fae74d745a2f0b7824e5f60c, type: 3}
+  - word: Jet
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: 6386a19290f80fd44992c06271dc6c2c, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: 5b1b9a7e537049247acb92aa22dcc454, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 8bda527ef04bd214c96400e96e7cd61a, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3eca11770b79f4345afceb4d299dbcbe, type: 3}
+  - word: Net
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: 939730d87ea4ccb439583553f861cd5f, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: 89ea5618cc199a647837ccd1a68c8a6c, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 3b342f07fae74d745a2f0b7824e5f60c, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3eca11770b79f4345afceb4d299dbcbe, type: 3}
+  - word: Pen
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: 8cf95e1941bd6544099de82390b3c7c4, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: 4bd22e86fbfa6c94082e4f8102170daf, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 316c1e3ec61f16749b4f7711575f5976, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3b342f07fae74d745a2f0b7824e5f60c, type: 3}
+  - word: Wet
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: dba0a301b60b2df4a980ab27e5b0050a, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: c81f36bab571aa94caa6ccf4215a435e, type: 3}
+    letter1Audio: {fileID: 8300000, guid: b22264c8839a7aa4ca4a740420134fb2, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3eca11770b79f4345afceb4d299dbcbe, type: 3}
+  - word: Hen
+    wordAudio: {fileID: 0}
+    promptAudio: {fileID: 8300000, guid: 20f4f5dc59d920849ac53664fe4e5518, type: 3}
+    successAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
+    wrongLetterAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
+    supportAudio: {fileID: 8300000, guid: e32f5c9e0d8f2e141a7c8a96348635c7, type: 3}
+    letter1Audio: {fileID: 8300000, guid: 7d28251578adcdd4eac3a00ebd8557c8, type: 3}
+    letter2Audio: {fileID: 8300000, guid: 4995121244bbc5c4fafa509875c87866, type: 3}
+    letter3Audio: {fileID: 8300000, guid: 3b342f07fae74d745a2f0b7824e5f60c, type: 3}
+  fixedScore: 100
+  deductionPerMistake: 1
+  highScoreKey: SpeechSoundsHighScore
+  mainMenuSceneName: GameMenu
+  backToMenuAudio: {fileID: 0}
+  delayAfterVoice: 0.35
+  noAudioFallbackDelay: 0
+  delayAfterCorrect: 0.75
+  playIntroOnReplay: 1
+  requireCapitalFirstLetter: 1
+  missingCapitalAudio: {fileID: 0}
+  mistakesBeforeSupport: 3
+  resetMistakesAfterSupport: 1
+  logDebug: 1
+--- !u!114 &1586095488
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1276,12 +1594,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4567413ce2987a64b9c79dbfd726b204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrailleMapping
-  dot1Key: 102
-  dot2Key: 100
-  dot3Key: 115
-  dot4Key: 106
-  dot5Key: 107
-  dot6Key: 108
+  dot1Key: 106
+  dot2Key: 107
+  dot3Key: 108
+  dot4Key: 102
+  dot5Key: 100
+  dot6Key: 115
   upKey: 273
   downKey: 274
   leftKey: 276
@@ -1311,54 +1629,36 @@ MonoBehaviour:
   spaceSfx: {fileID: 8300000, guid: 0797e54434a89144b924840ca19dd5f5, type: 3}
   correctSfx: {fileID: 8300000, guid: c1b476596f306b245904f433dc1bf816, type: 3}
   wrongSfx: {fileID: 8300000, guid: 8674ad609afeaae4b9739c6fa8f1abd3, type: 3}
-  aSound: {fileID: 8300000, guid: 2d48057eda8aca345846ee47791c11ba, type: 3}
-  bSound: {fileID: 8300000, guid: e979f2fe6e085304eb7e25c86f188558, type: 3}
-  cSound: {fileID: 8300000, guid: 44f6dcff463891d40a4e7b494e42ea96, type: 3}
-  dSound: {fileID: 8300000, guid: 9d639bf998af6434bb46497e02080619, type: 3}
-  eSound: {fileID: 8300000, guid: 429eb1ac2e798084bacf535a9e9ad688, type: 3}
-  fSound: {fileID: 8300000, guid: e4d730e18d04cee45ba16e76ef99ce42, type: 3}
-  gSound: {fileID: 8300000, guid: 92b0c099b231e0a478ff7018760a7270, type: 3}
-  hSound: {fileID: 8300000, guid: 17cbd7cd9a746054c9e37b57c02870f2, type: 3}
-  iSound: {fileID: 8300000, guid: efaa1cde875a8f74a97e8d8f18c0c5ef, type: 3}
-  jSound: {fileID: 8300000, guid: 748ab0784524060438eb2b95fc759b30, type: 3}
-  kSound: {fileID: 8300000, guid: 71f6e974b35abb948b5c7f920c0adda4, type: 3}
-  lSound: {fileID: 8300000, guid: 9076d37bca4497f41b141a6ca2a8fe6f, type: 3}
-  mSound: {fileID: 8300000, guid: d1a3394f91e7c7343a0edcb2b9500927, type: 3}
-  nSound: {fileID: 8300000, guid: 2056df2ef0125584c8613649accef239, type: 3}
-  oSound: {fileID: 8300000, guid: 3bf9e1255f417674cbe7bc51213915fa, type: 3}
-  pSound: {fileID: 8300000, guid: 6aa4f19ee7449b842ba36c5a4f606b6c, type: 3}
-  qSound: {fileID: 8300000, guid: d270f1607f05c3e42a080fb650bba35b, type: 3}
-  rSound: {fileID: 8300000, guid: 71d2ab669681c854c8255eb930d07e71, type: 3}
-  sSound: {fileID: 8300000, guid: a37f5fa0d317a7344b61a3d987352db3, type: 3}
-  tSound: {fileID: 8300000, guid: 5a5c5ded30729d743b295b136af14578, type: 3}
-  uSound: {fileID: 8300000, guid: 4f888394d1f76654babd501eda8fc34f, type: 3}
-  vSound: {fileID: 8300000, guid: d472b9cd93b9c5941b342fcf7b9d1f66, type: 3}
-  wSound: {fileID: 8300000, guid: 67256beb0e461d042bf9d0fe11c981f5, type: 3}
-  xSound: {fileID: 8300000, guid: 4d04c56d1e292c74e8de07c9549481cf, type: 3}
-  ySound: {fileID: 8300000, guid: 92350685b58b51b478cfaa4dd558ec15, type: 3}
-  zSound: {fileID: 8300000, guid: 77bd63491b0fe334fb9092f60fac69d6, type: 3}
+  aSound: {fileID: 8300000, guid: 8294307187e6f5d458c4b4ae24280e44, type: 3}
+  bSound: {fileID: 8300000, guid: fa545978e401239408b52d5b06c65fdd, type: 3}
+  cSound: {fileID: 8300000, guid: 3ce678d66d573df4f83f6bc074dd9289, type: 3}
+  dSound: {fileID: 8300000, guid: 7fd15591860d398468bcf80f97986592, type: 3}
+  eSound: {fileID: 8300000, guid: 6d53e4ba2ae254e4684ada311103877c, type: 3}
+  fSound: {fileID: 8300000, guid: f41dee2cb35572342bbc7cafb24473bc, type: 3}
+  gSound: {fileID: 8300000, guid: b0777abb94a30f34db928ab87cbe8393, type: 3}
+  hSound: {fileID: 8300000, guid: 8deae97a8bef86e499cee04af7c9d7ca, type: 3}
+  iSound: {fileID: 8300000, guid: 653f2aa2971823a4090eca08d1708181, type: 3}
+  jSound: {fileID: 8300000, guid: 7a351f66b671c2a47894892260147424, type: 3}
+  kSound: {fileID: 8300000, guid: 71a13d2152446cf43b30e2df759eae0f, type: 3}
+  lSound: {fileID: 8300000, guid: c6301e6b6e813a6458ace8aa9da31273, type: 3}
+  mSound: {fileID: 8300000, guid: 6155c74f5a78be04da3443a5bd961257, type: 3}
+  nSound: {fileID: 8300000, guid: 4531ab8fd0d41c6478e4cbec6776553d, type: 3}
+  oSound: {fileID: 8300000, guid: 23798cebf3453fb4a82bcc51ad836ed7, type: 3}
+  pSound: {fileID: 8300000, guid: 101b1641be6b8b34f8b3b09f57a88495, type: 3}
+  qSound: {fileID: 8300000, guid: 990b6897214eada4cbf460ac09ddffa2, type: 3}
+  rSound: {fileID: 8300000, guid: 87f9cec51f626ec42bd51f674e71a6b3, type: 3}
+  sSound: {fileID: 8300000, guid: facd7c0ece6d8b145a66de09b86491cf, type: 3}
+  tSound: {fileID: 8300000, guid: 85aa0e8baabaf0749a5e41d723c0fcd5, type: 3}
+  uSound: {fileID: 8300000, guid: a9161ce0b0552e74fa77e1c6e21112b3, type: 3}
+  vSound: {fileID: 8300000, guid: c2cc0815ed5e9c1468aa9f3c6b4cab07, type: 3}
+  wSound: {fileID: 8300000, guid: b10376393e3c2524c991a9c68d7b09fb, type: 3}
+  xSound: {fileID: 8300000, guid: 5dd0e984562c46745b532647f62b20db, type: 3}
+  ySound: {fileID: 8300000, guid: ec02faf8562a72f498ce461942d051b6, type: 3}
+  zSound: {fileID: 8300000, guid: a6a8fb7b76c323a408462cab122c705b, type: 3}
   letterSoundVolume: 1.5
   otherDefaultPatternSounds:
   - pattern: 000001
-    sound: {fileID: 8300000, guid: 0622e17681c1d9747a952cdfc368644f, type: 3}
-  - pattern: 000000
-    sound: {fileID: 8300000, guid: 507e6e21ec3099a4dbbd8dfc112663cf, type: 3}
-  - pattern: 010011
-    sound: {fileID: 8300000, guid: 92c844c4b5b3cdd4287f886b8f04a16d, type: 3}
-  - pattern: 011001
-    sound: {fileID: 8300000, guid: ab2be8d914d984844901de186de4bb4e, type: 3}
-  - pattern: 010000
-    sound: {fileID: 8300000, guid: 36e662f15e18c9941bac3198f72868ae, type: 3}
-  - pattern: 011010
-    sound: {fileID: 8300000, guid: 7a707332265f18f48b49580b27513660, type: 3}
-  - pattern: 111101
-    sound: {fileID: 8300000, guid: 5f0f5ab296d45d74c931b2e8d0aa79da, type: 3}
-  - pattern: 111111
-    sound: {fileID: 8300000, guid: 08256852daf5efa4fa22b9fcb361effc, type: 3}
-  - pattern: 111011
-    sound: {fileID: 8300000, guid: 997b34216f8d2b34c99ffe7d2e1ab773, type: 3}
-  - pattern: 011111
-    sound: {fileID: 8300000, guid: d79ad1e1d62f577468b4448ee4c887dc, type: 3}
+    sound: {fileID: 8300000, guid: 75f3e6330118aa149ae4b6c7a035a208, type: 3}
   otherPatternSoundVolume: 1.5
   leftEarPan: -1
   rightEarPan: 1
@@ -1368,79 +1668,7 @@ MonoBehaviour:
   logInputs: 0
   playLetterSoundOnChord: 1
   playOtherPatternSoundOnChord: 1
---- !u!114 &1586095485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca16e861051a50440bb9c3814c440e56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizResultReporter
-  fallbackLessonNumber: 0
-  fallbackQuizNumber: 0
-  fallbackReturnSceneName: GameMenu
-  endMenu: {fileID: 1697122375}
-  backHandler: {fileID: 1441110342}
---- !u!114 &1586095486
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f66acb41195746f45b2d9934c0c83b88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RhymeQuizManager
-  resultReporter: {fileID: 0}
-  voiceAudioSource: {fileID: 0}
-  letsQuizAudio: {fileID: 0}
-  genericCorrectAudio: {fileID: 0}
-  genericTryAgainAudio: {fileID: 0}
-  genericCompletedAudio: {fileID: 0}
-  yourScoreIsAudio: {fileID: 0}
-  whileYourHighestScoreIsAudio: {fileID: 0}
-  numberAudios: []
-  quizQuestions: []
-  fixedScore: 100
-  deductionPerMistake: 1
-  highScoreKey: BrailleRhymeHighScore
-  delayAfterVoice: 0.35
-  delayBetweenChoices: 0.25
-  noAudioFallbackDelay: 2
-  delayAfterCorrect: 0.75
-  mistakesBeforeSupport: 3
-  resetMistakesAfterSupport: 1
-  logDebug: 1
---- !u!114 &1586095487
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ec3f1a3534416499c9bef5ae816a44, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RhymeLessonManager
-  quizManager: {fileID: 0}
-  voiceAudioSource: {fileID: 0}
-  welcomeAudio: {fileID: 0}
-  letsLearnAudio: {fileID: 0}
-  endOfLessonAudio: {fileID: 0}
-  endOfLessonPromptMessage: You have completed the lesson. Press Space to begin the
-    Quiz, or press R to listen to the lesson again.
-  lessonPages: []
-  delayAfterVoice: 0.35
-  noAudioFallbackDelay: 2
-  logDebug: 1
---- !u!1 &1697122373
+--- !u!1 &1586999089
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1448,255 +1676,57 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1697122374}
-  - component: {fileID: 1697122375}
-  m_Layer: 0
-  m_Name: QuizEndMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1697122374
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1697122373}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1697122375
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1697122373}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6e5d4e77514e77a4aa6c8ea215b9d3fb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizEndMenu
-  panel: {fileID: 335472240}
-  messageText: {fileID: 481520113}
---- !u!1 &1791188411
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1791188412}
-  - component: {fileID: 1791188415}
-  - component: {fileID: 1791188414}
-  - component: {fileID: 1791188413}
+  - component: {fileID: 1586999090}
+  - component: {fileID: 1586999092}
+  - component: {fileID: 1586999091}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: QuizEnd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1791188412
+  m_IsActive: 0
+--- !u!224 &1586999090
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1791188411}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_GameObject: {fileID: 1586999089}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1586095474}
-  - {fileID: 1155271826}
-  - {fileID: 2047379755}
-  - {fileID: 54352917}
-  - {fileID: 331463004}
-  - {fileID: 335472241}
+  - {fileID: 1631716098}
   m_Father: {fileID: 83132950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0, y: 0}
---- !u!114 &1791188413
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1791188411}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
-  m_IgnoreReversedGraphics: 1
-  m_BlockingObjects: 0
-  m_BlockingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
---- !u!114 &1791188414
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1791188411}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
-  m_ReferencePixelsPerUnit: 0
-  m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
-  m_PhysicalUnit: 3
-  m_FallbackScreenDPI: 96
-  m_DefaultSpriteDPI: 96
-  m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
---- !u!223 &1791188415
-Canvas:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1791188411}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
-  m_PixelPerfect: 0
-  m_ReceivesEvents: 1
-  m_OverrideSorting: 0
-  m_OverridePixelPerfect: 0
-  m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 25
-  m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
-  m_SortingOrder: 0
-  m_TargetDisplay: 0
---- !u!1 &2032190117
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2032190118}
-  - component: {fileID: 2032190119}
-  m_Layer: 0
-  m_Name: LongPressBack
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2032190118
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2032190117}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 83132950}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2032190119
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2032190117}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6016412d895336145aed3cc8df150c61, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LongPressBackDetector
-  backKey: 8
-  holdSeconds: 3
---- !u!1 &2047379754
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2047379755}
-  - component: {fileID: 2047379757}
-  - component: {fileID: 2047379756}
-  m_Layer: 5
-  m_Name: AnswerStateIMG
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2047379755
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2047379754}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1791188412}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 286.6277, y: -321.68}
-  m_SizeDelta: {x: 183.6505, y: 138.9917}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 997, y: 547}
+  m_SizeDelta: {x: 1217.29, y: 813.69}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2047379756
+--- !u!114 &1586999091
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2047379754}
-  m_Enabled: 0
+  m_GameObject: {fileID: 1586999089}
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5890285294879058642, guid: f78ea27f4c97c154bb8a7d082b9e309f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1706,13 +1736,226 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!222 &2047379757
+--- !u!222 &1586999092
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2047379754}
+  m_GameObject: {fileID: 1586999089}
+  m_CullTransparentMesh: 1
+--- !u!1 &1631716097
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1631716098}
+  - component: {fileID: 1631716100}
+  - component: {fileID: 1631716099}
+  m_Layer: 5
+  m_Name: QuizEndTxt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1631716098
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631716097}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1586999090}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -4.4314, y: -13.294}
+  m_SizeDelta: {x: 838.1155, y: 431.0966}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1631716099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631716097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 72
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1631716100
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631716097}
+  m_CullTransparentMesh: 1
+--- !u!1 &2015483307
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2015483308}
+  - component: {fileID: 2015483310}
+  - component: {fileID: 2015483309}
+  m_Layer: 5
+  m_Name: QuitQuizPrompt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &2015483308
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2015483307}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1142113495}
+  m_Father: {fileID: 83132950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 1003, y: 565}
+  m_SizeDelta: {x: 1355.002, y: 661.93}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2015483309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2015483307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -5890285294879058642, guid: f78ea27f4c97c154bb8a7d082b9e309f, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2015483310
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2015483307}
   m_CullTransparentMesh: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

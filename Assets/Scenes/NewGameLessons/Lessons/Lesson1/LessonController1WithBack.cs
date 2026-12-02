@@ -61,6 +61,14 @@ public class LessonController1WithBack : MonoBehaviour
     [Header("Debug")]
     public bool logDebug = true;
 
+    private enum FlowStage
+    {
+        LessonPages,
+        WelcomeAndLetsLearn,
+        LessonChoiceWait,
+        Finished
+    }
+
     private bool waitingForLessonChoice = false;
     private bool waitingForStopConfirmation = false;
     private bool returningToMenu = false;
@@ -73,7 +81,10 @@ public class LessonController1WithBack : MonoBehaviour
 
     private AudioClip interruptedVoiceClip = null;
     private float interruptedVoiceTime = 0f;
-    private bool wasVoicePlayingBeforePrompt = false;
+    private bool hasSavedInterruptedVoice = false;
+
+    private FlowStage currentFlowStage = FlowStage.LessonPages;
+    private int currentLessonPageIndex = 0;
 
     private Coroutine flowRoutine;
     private Coroutine resumeStayRoutine;
@@ -124,6 +135,24 @@ public class LessonController1WithBack : MonoBehaviour
         subscribedToBackDetector = false;
     }
 
+    private void KeepQuizControllerDormant()
+    {
+        if (quizController != null && currentFlowStage != FlowStage.Finished)
+        {
+            if (quizController.enabled)
+                quizController.enabled = false;
+
+            AudioSource[] quizSources = quizController.GetComponentsInChildren<AudioSource>(true);
+            for (int i = 0; i < quizSources.Length; i++)
+            {
+                if (quizSources[i] != null && quizSources[i] != voiceAudioSource)
+                {
+                    quizSources[i].Stop();
+                }
+            }
+        }
+    }
+
     private void Start()
     {
         TrySubscribeBackDetector();
@@ -132,12 +161,17 @@ public class LessonController1WithBack : MonoBehaviour
         if (logDebug)
             Debug.Log("LessonController1WithBack started.");
 
-        RunFlow(BeginSceneFlow());
+        currentFlowStage = FlowStage.LessonPages;
+        currentLessonPageIndex = 0;
+
+        KeepQuizControllerDormant();
+        RunFlow(BeginSceneFlow(0, false));
     }
 
     private void Update()
     {
         TrySubscribeBackDetector();
+        KeepQuizControllerDormant();
 
         if (returningToMenu)
             return;
@@ -150,14 +184,44 @@ public class LessonController1WithBack : MonoBehaviour
         if (waitingForStopConfirmation)
         {
             HandleStopConfirmationInput();
+
+            if (Input.GetKeyDown(backKey))
+            {
+                ResumePausedAudioFromBackspace();
+                return;
+            }
+
             return;
         }
 
         HandleBackKeyHold();
     }
 
+    private void StopRepeatLessonAudioEverywhere()
+    {
+        if (voiceAudioSource != null && voiceAudioSource.clip == repeatLessonAudio)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = null;
+        }
+
+        AudioSource[] sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        for (int i = 0; i < sources.Length; i++)
+        {
+            AudioSource source = sources[i];
+            if (source != null && source.clip == repeatLessonAudio)
+            {
+                source.Stop();
+                pausedSources.Remove(source);
+            }
+        }
+    }
+
     private void HandleBackKeyHold()
     {
+        if (waitingForStopConfirmation || returningToMenu)
+            return;
+
         if (Input.GetKeyDown(backKey))
         {
             backHeld = true;
@@ -165,11 +229,13 @@ public class LessonController1WithBack : MonoBehaviour
             longPressTriggered = false;
             CaptureAndPauseVoice();
             PauseOtherAudioSourcesInScene();
+            StopRepeatLessonAudioEverywhere();
         }
 
         if (Input.GetKey(backKey))
         {
             PauseOtherAudioSourcesInScene();
+            StopRepeatLessonAudioEverywhere();
 
             if (backHeld)
             {
@@ -282,15 +348,21 @@ public class LessonController1WithBack : MonoBehaviour
             voiceAudioSource.Stop();
     }
 
+    private bool IsSystemPromptClip(AudioClip clip)
+    {
+        return clip == null || clip == stopLessonPromptAudio || clip == stayLessonAudio || clip == backToMenuAudio;
+    }
+
     private void CaptureAndPauseVoice()
     {
-        if (voiceAudioSource != null && voiceAudioSource.isPlaying && voiceAudioSource.clip != null)
+        if (voiceAudioSource != null && voiceAudioSource.clip != null)
         {
-            if (!wasVoicePlayingBeforePrompt)
+            if (!hasSavedInterruptedVoice && !IsSystemPromptClip(voiceAudioSource.clip))
             {
+                float maxTime = Mathf.Max(0f, voiceAudioSource.clip.length - 0.05f);
                 interruptedVoiceClip = voiceAudioSource.clip;
-                interruptedVoiceTime = Mathf.Clamp(voiceAudioSource.time, 0f, Mathf.Max(0f, interruptedVoiceClip.length - 0.05f));
-                wasVoicePlayingBeforePrompt = true;
+                interruptedVoiceTime = Mathf.Clamp(voiceAudioSource.time, 0f, maxTime);
+                hasSavedInterruptedVoice = true;
             }
             voiceAudioSource.Pause();
         }
@@ -300,24 +372,44 @@ public class LessonController1WithBack : MonoBehaviour
     {
         interruptedVoiceClip = null;
         interruptedVoiceTime = 0f;
-        wasVoicePlayingBeforePrompt = false;
+        hasSavedInterruptedVoice = false;
+    }
+
+    private bool TryResumeInterruptedVoice(out float remainingDuration)
+    {
+        remainingDuration = 0f;
+
+        if (!hasSavedInterruptedVoice || interruptedVoiceClip == null || voiceAudioSource == null)
+        {
+            ClearInterruptedVoice();
+            return false;
+        }
+
+        AudioClip clipToResume = interruptedVoiceClip;
+        float clipLength = Mathf.Max(0.1f, clipToResume.length);
+        float timeToResume = Mathf.Clamp(interruptedVoiceTime, 0f, Mathf.Max(0f, clipLength - 0.05f));
+        remainingDuration = Mathf.Max(0.1f, clipLength - timeToResume);
+        ClearInterruptedVoice();
+
+        voiceAudioSource.Stop();
+        voiceAudioSource.clip = clipToResume;
+        voiceAudioSource.time = timeToResume;
+        voiceAudioSource.Play();
+        return true;
     }
 
     private void ResumeInterruptedVoiceIfAny()
     {
-        if (!wasVoicePlayingBeforePrompt || interruptedVoiceClip == null || voiceAudioSource == null)
-        {
-            ClearInterruptedVoice();
-            return;
-        }
+        TryResumeInterruptedVoice(out _);
+    }
 
-        AudioClip clipToResume = interruptedVoiceClip;
-        float timeToResume = Mathf.Clamp(interruptedVoiceTime, 0f, Mathf.Max(0f, clipToResume.length - 0.05f));
-        ClearInterruptedVoice();
+    private bool IsQuizAudioSource(AudioSource source)
+    {
+        if (source == null || quizController == null)
+            return false;
 
-        voiceAudioSource.clip = clipToResume;
-        voiceAudioSource.time = timeToResume;
-        voiceAudioSource.Play();
+        return source.transform == quizController.transform ||
+               source.transform.IsChildOf(quizController.transform);
     }
 
     private void PauseOtherAudioSourcesInScene()
@@ -328,6 +420,12 @@ public class LessonController1WithBack : MonoBehaviour
             AudioSource source = sources[i];
             if (source == null || source == voiceAudioSource)
                 continue;
+
+            if (IsQuizAudioSource(source) && currentFlowStage != FlowStage.Finished)
+            {
+                source.Stop();
+                continue;
+            }
 
             if (source.isPlaying)
             {
@@ -366,11 +464,46 @@ public class LessonController1WithBack : MonoBehaviour
             AudioSource source = pausedSources[i];
             if (source != null && source.clip != null)
             {
+                if (IsQuizAudioSource(source) && currentFlowStage != FlowStage.Finished)
+                {
+                    source.Stop();
+                    continue;
+                }
+
                 source.UnPause();
             }
         }
 
         pausedSources.Clear();
+    }
+
+    private TTSManager EnsureTTSManager()
+    {
+        if (TTSManager.Instance != null)
+            return TTSManager.Instance;
+
+        TTSManager existing = FindFirstObjectByType<TTSManager>();
+        if (existing != null)
+            return existing;
+
+        GameObject ttsObj = new GameObject("TTSManager_RuntimeFallback");
+        ttsObj.transform.SetParent(null);
+        DontDestroyOnLoad(ttsObj);
+        TTSManager created = ttsObj.AddComponent<TTSManager>();
+        created.dontDestroyOnLoad = true;
+        return created;
+    }
+
+    private void SpeakTextSafely(string message)
+    {
+        if (string.IsNullOrEmpty(message))
+            return;
+
+        TTSManager tts = EnsureTTSManager();
+        if (tts != null)
+        {
+            tts.Speak(message);
+        }
     }
 
     private void PlayRecordedVoiceOrSystemFallback(AudioClip recordedClip, string systemFallbackText)
@@ -384,10 +517,7 @@ public class LessonController1WithBack : MonoBehaviour
             return;
         }
 
-        if (TTSManager.Instance != null && !string.IsNullOrEmpty(systemFallbackText))
-        {
-            TTSManager.Instance.Speak(systemFallbackText);
-        }
+        SpeakTextSafely(systemFallbackText);
     }
 
     private void SetStopConfirmPanelActive(bool active)
@@ -398,50 +528,82 @@ public class LessonController1WithBack : MonoBehaviour
         }
     }
 
-    private IEnumerator BeginSceneFlow()
+    private IEnumerator BeginSceneFlow(int startPageIndex, bool skipCurrentPageAudioOnce)
     {
         waitingForLessonChoice = false;
+        KeepQuizControllerDormant();
 
-        yield return PlayLessonPages();
+        if (currentFlowStage == FlowStage.LessonPages)
+        {
+            yield return PlayLessonPages(startPageIndex, skipCurrentPageAudioOnce);
 
-        if (returningToMenu || waitingForStopConfirmation)
-            yield break;
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+        }
 
-        yield return PlayWelcomeAndLetsLearn();
+        if (currentFlowStage == FlowStage.WelcomeAndLetsLearn)
+        {
+            yield return PlayWelcomeAndLetsLearn();
 
-        if (returningToMenu || waitingForStopConfirmation)
-            yield break;
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+        }
 
-        StartQuiz();
+        if (currentFlowStage != FlowStage.Finished)
+        {
+            currentFlowStage = FlowStage.Finished;
+            StartQuiz();
+        }
     }
 
-    private IEnumerator PlayLessonPages()
+    private IEnumerator PlayLessonPages(int startIndex = 0, bool skipCurrentPageAudioOnce = false)
     {
-        foreach (LessonPage page in lessonPages)
+        currentFlowStage = FlowStage.LessonPages;
+
+        for (int i = Mathf.Clamp(startIndex, 0, lessonPages.Count); i < lessonPages.Count; i++)
         {
             if (returningToMenu || waitingForStopConfirmation)
                 yield break;
 
+            currentLessonPageIndex = i;
+            LessonPage page = lessonPages[i];
+
             if (logDebug)
                 Debug.Log($"Lesson page: {page.title}");
 
-            yield return PlayVoiceClip(page.lessonAudio, noAudioFallbackDelay);
+            bool skipAudioThisIteration = (i == startIndex && skipCurrentPageAudioOnce);
+            if (!skipAudioThisIteration)
+            {
+                yield return PlayVoiceClip(page.lessonAudio, noAudioFallbackDelay);
+            }
+
+            if (returningToMenu || waitingForStopConfirmation)
+                yield break;
+
             yield return new WaitForSeconds(delayAfterVoice);
         }
 
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
+        currentFlowStage = FlowStage.LessonChoiceWait;
         waitingForLessonChoice = true;
 
         yield return PlayVoiceClip(repeatLessonAudio, noAudioFallbackDelay);
 
         while (waitingForLessonChoice && !returningToMenu && !waitingForStopConfirmation)
             yield return null;
+
+        if (!returningToMenu && !waitingForStopConfirmation)
+        {
+            currentFlowStage = FlowStage.WelcomeAndLetsLearn;
+        }
     }
 
     private IEnumerator PlayWelcomeAndLetsLearn()
     {
+        currentFlowStage = FlowStage.WelcomeAndLetsLearn;
+
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
@@ -465,6 +627,7 @@ public class LessonController1WithBack : MonoBehaviour
         if (returningToMenu || waitingForStopConfirmation)
             yield break;
 
+        currentFlowStage = FlowStage.Finished;
         StartQuiz();
     }
 
@@ -480,6 +643,7 @@ public class LessonController1WithBack : MonoBehaviour
         }
 
         enabled = false;
+        quizController.enabled = true;
         quizController.StartQuiz(0);
     }
 
@@ -489,7 +653,9 @@ public class LessonController1WithBack : MonoBehaviour
             return;
 
         waitingForLessonChoice = false;
-        RunFlow(PlayLessonPages());
+        currentFlowStage = FlowStage.LessonPages;
+        currentLessonPageIndex = 0;
+        RunFlow(BeginSceneFlow(0, false));
     }
 
     private void HandleNext()
@@ -498,6 +664,7 @@ public class LessonController1WithBack : MonoBehaviour
             return;
 
         waitingForLessonChoice = false;
+        currentFlowStage = FlowStage.WelcomeAndLetsLearn;
         RunFlow(StartQuizAfterLesson());
     }
 
@@ -508,11 +675,17 @@ public class LessonController1WithBack : MonoBehaviour
 
     public void RequestStopLessonConfirmation()
     {
-        if (returningToMenu || waitingForStopConfirmation)
+        if (returningToMenu)
+            return;
+
+        if (waitingForStopConfirmation)
             return;
 
         waitingForStopConfirmation = true;
         confirmCooldownTimer = Mathf.Max(0.05f, confirmInputCooldown);
+        backHeld = false;
+        backHoldTimer = 0f;
+        longPressTriggered = false;
 
         if (logDebug)
             Debug.Log($"[LessonController1WithBack] {stopLessonPromptMessage}");
@@ -521,8 +694,77 @@ public class LessonController1WithBack : MonoBehaviour
         StopFlow();
         CaptureAndPauseVoice();
         PauseOtherAudioSourcesInScene();
+        StopRepeatLessonAudioEverywhere();
         SetStopConfirmPanelActive(true);
         PlayRecordedVoiceOrSystemFallback(stopLessonPromptAudio, stopLessonPromptMessage);
+    }
+
+    public void ResumePausedAudioFromBackspace()
+    {
+        if (returningToMenu)
+            return;
+
+        waitingForStopConfirmation = false;
+        confirmCooldownTimer = 0f;
+        backHeld = false;
+        backHoldTimer = 0f;
+        longPressTriggered = false;
+
+        SetStopConfirmPanelActive(false);
+        KeepQuizControllerDormant();
+
+        if (logDebug)
+            Debug.Log("[LessonController1WithBack] Backspace pressed again - continuing paused audio.");
+
+        StopResumeStayRoutine();
+
+        if (voiceAudioSource != null && voiceAudioSource.clip == stopLessonPromptAudio)
+        {
+            voiceAudioSource.Stop();
+            voiceAudioSource.clip = null;
+        }
+
+        UnpausePausedAudioSources();
+
+        float remainingDuration;
+        bool resumedClip = TryResumeInterruptedVoice(out remainingDuration);
+        resumeStayRoutine = StartCoroutine(ContinueAfterResume(resumedClip, remainingDuration));
+    }
+
+    private IEnumerator WaitUntilAudioTrulyFinishes(AudioClip expectedClip, float fallbackRemaining)
+    {
+        float elapsed = 0f;
+        float remainingAtStart = expectedClip != null && voiceAudioSource != null
+            ? Mathf.Max(0.1f, expectedClip.length - voiceAudioSource.time)
+            : Mathf.Max(0.2f, fallbackRemaining);
+        float targetDuration = Mathf.Max(fallbackRemaining, remainingAtStart);
+        float safetyLimit = targetDuration + 2.0f;
+
+        while (elapsed < safetyLimit && !waitingForStopConfirmation && !returningToMenu)
+        {
+            KeepQuizControllerDormant();
+
+            if (voiceAudioSource != null && expectedClip != null)
+            {
+                if (voiceAudioSource.clip != expectedClip)
+                {
+                    break;
+                }
+
+                bool reachedEnd = voiceAudioSource.time >= Mathf.Max(0f, expectedClip.length - 0.08f);
+                if (!voiceAudioSource.isPlaying && (reachedEnd || elapsed >= targetDuration - 0.1f))
+                {
+                    break;
+                }
+            }
+            else if (elapsed >= targetDuration)
+            {
+                break;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
     }
 
     public void ConfirmStopLessonAndGoToMenu()
@@ -558,7 +800,7 @@ public class LessonController1WithBack : MonoBehaviour
         SetStopConfirmPanelActive(false);
 
         if (logDebug)
-            Debug.Log("[LessonController1WithBack] Cancelled stop - staying on lesson and continuing audio.");
+            Debug.Log("[LessonController1WithBack] Cancelled stop - staying on lesson and continuing audio from paused spot.");
 
         StopResumeStayRoutine();
         resumeStayRoutine = StartCoroutine(ContinueAfterStayRoutine());
@@ -566,6 +808,8 @@ public class LessonController1WithBack : MonoBehaviour
 
     private IEnumerator ContinueAfterStayRoutine()
     {
+        KeepQuizControllerDormant();
+
         if (stayLessonAudio != null && voiceAudioSource != null)
         {
             voiceAudioSource.Stop();
@@ -573,16 +817,11 @@ public class LessonController1WithBack : MonoBehaviour
             voiceAudioSource.time = 0f;
             voiceAudioSource.Play();
 
-            float elapsed = 0f;
-            while (elapsed < stayLessonAudio.length && !waitingForStopConfirmation && !returningToMenu)
-            {
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
+            yield return WaitUntilAudioTrulyFinishes(stayLessonAudio, stayLessonAudio.length);
         }
-        else if (TTSManager.Instance != null && !string.IsNullOrEmpty(stayOnLessonMessage))
+        else if (!string.IsNullOrEmpty(stayOnLessonMessage))
         {
-            TTSManager.Instance.Speak(stayOnLessonMessage);
+            SpeakTextSafely(stayOnLessonMessage);
             yield return new WaitForSeconds(1.2f);
         }
 
@@ -590,7 +829,33 @@ public class LessonController1WithBack : MonoBehaviour
             yield break;
 
         UnpausePausedAudioSources();
-        ResumeInterruptedVoiceIfAny();
+
+        float remainingDuration;
+        bool resumedClip = TryResumeInterruptedVoice(out remainingDuration);
+        yield return ContinueAfterResume(resumedClip, remainingDuration);
+    }
+
+    private IEnumerator ContinueAfterResume(bool resumedClip, float remainingDuration)
+    {
+        KeepQuizControllerDormant();
+
+        if (resumedClip && voiceAudioSource != null)
+        {
+            AudioClip resumedClipRef = voiceAudioSource.clip;
+            yield return WaitUntilAudioTrulyFinishes(resumedClipRef, remainingDuration);
+
+            if (waitingForStopConfirmation || returningToMenu)
+                yield break;
+
+            yield return new WaitForSeconds(delayAfterVoice);
+        }
+
+        if (waitingForStopConfirmation || returningToMenu)
+            yield break;
+
+        bool skipCurrentPageAudioOnce = resumedClip && currentFlowStage == FlowStage.LessonPages;
+        int resumePageIndex = currentFlowStage == FlowStage.LessonPages ? currentLessonPageIndex : 0;
+        RunFlow(BeginSceneFlow(resumePageIndex, skipCurrentPageAudioOnce));
     }
 
     private IEnumerator ReturnToGameMenuRoutine()
@@ -626,10 +891,7 @@ public class LessonController1WithBack : MonoBehaviour
             voiceAudioSource.time = 0f;
             voiceAudioSource.Play();
 
-            while (voiceAudioSource.isPlaying && !waitingForStopConfirmation && !returningToMenu)
-            {
-                yield return null;
-            }
+            yield return WaitUntilAudioTrulyFinishes(clip, clip.length);
         }
         else
         {

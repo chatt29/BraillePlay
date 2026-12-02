@@ -1787,6 +1787,10 @@ MonoBehaviour:
   genericCorrectAudio: {fileID: 8300000, guid: c22f7a78bcab4cb40b51cac7dd0f1ea1, type: 3}
   genericTryAgainAudio: {fileID: 8300000, guid: 85d681a467379fb469f5e25a9243f5dd, type: 3}
   lessonChoiceAudio: {fileID: 8300000, guid: abac2976b3d554549b92f30a7671ae41, type: 3}
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipKey: 32
+  doublePressWindow: 0.4
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
   lessonPages:
   - title: 
     pageType: 0

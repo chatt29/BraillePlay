@@ -1440,7 +1440,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cd91acb42ed91d94db754901efb9b0df, type: 3}
   m_Name: 
@@ -1450,6 +1450,10 @@ MonoBehaviour:
   welcomeAudio: {fileID: 8300000, guid: 906a83afd71df25469f874ae04b47dc1, type: 3}
   letsLearnAudio: {fileID: 0}
   repeatLessonAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  skipKey: 32
+  doublePressWindow: 0.4
   lessonPages:
   - title: 
     lessonText: 
@@ -1464,16 +1468,16 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9591642784aede446812d5abd2d5eec6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LessonControllerWithBack
-  quizController: {fileID: 0}
-  voiceAudioSource: {fileID: 0}
-  welcomeAudio: {fileID: 0}
+  quizController: {fileID: 1586095492}
+  voiceAudioSource: {fileID: 1586095478}
+  welcomeAudio: {fileID: 8300000, guid: 906a83afd71df25469f874ae04b47dc1, type: 3}
   letsLearnAudio: {fileID: 0}
-  repeatLessonAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
   mainMenuSceneName: GameMenu
   backKey: 8
   stopLessonConfirmPanel: {fileID: 0}
@@ -1488,7 +1492,10 @@ MonoBehaviour:
   onLongPress:
     m_PersistentCalls:
       m_Calls: []
-  lessonPages: []
+  lessonPages:
+  - title: 
+    lessonText: 
+    lessonAudio: {fileID: 8300000, guid: 58eba76879427134099b76579c3b3079, type: 3}
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
   logDebug: 1
