@@ -484,6 +484,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1073172896}
   - component: {fileID: 1073172897}
+  - component: {fileID: 1073172898}
   m_Layer: 0
   m_Name: LongPressBack
   m_TagString: Untagged
@@ -520,6 +521,103 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LongPressBackDetector
   backKey: 8
   holdSeconds: 3
+--- !u!82 &1073172898
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073172895}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: ee2558e745efea242b6594762cc5f4d3, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1330788239
 GameObject:
   m_ObjectHideFlags: 0
@@ -833,7 +931,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: be5e51a110f2768489db678f3dc889f1, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -1719,7 +1817,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e75123b4da43e3f4aaeca0e759846b2e, type: 3}
   m_Name: 
@@ -1757,25 +1855,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bacacb94daeaf3841a1c5422bae1b773, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LessonController1WithBack
-  quizController: {fileID: 0}
-  voiceAudioSource: {fileID: 0}
-  welcomeAudio: {fileID: 0}
+  quizController: {fileID: 1586095491}
+  voiceAudioSource: {fileID: 1586095478}
+  welcomeAudio: {fileID: 8300000, guid: f2e61ad263fbfe84ab065c3895d261ba, type: 3}
   letsLearnAudio: {fileID: 0}
-  repeatLessonAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 8300000, guid: 5a3d754d3b6835f4ca2c5b697e9a81bc, type: 3}
   mainMenuSceneName: GameMenu
   backToMenuAudio: {fileID: 0}
   backKey: 8
   longPressDuration: 1.5
-  stopLessonConfirmPanel: {fileID: 0}
-  stopLessonPromptAudio: {fileID: 0}
-  stayLessonAudio: {fileID: 0}
+  stopLessonConfirmPanel: {fileID: 1073172895}
+  stopLessonPromptAudio: {fileID: 8300000, guid: ee2558e745efea242b6594762cc5f4d3, type: 3}
+  stayLessonAudio: {fileID: 8300000, guid: ea018e2ba3e32224c86d6d63ed489184, type: 3}
   stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
     go back to game menu, or Escape for no to stay on lesson.
   stayOnLessonMessage: Staying on lesson.
   confirmInputCooldown: 0.25
-  lessonPages: []
+  lessonPages:
+  - title: 
+    lessonText: 
+    lessonAudio: {fileID: 8300000, guid: e852f5ee6a510db48a0b2c727625dcdd, type: 3}
   delayAfterVoice: 0.35
-  noAudioFallbackDelay: 2
+  noAudioFallbackDelay: 0.08
   logDebug: 1
 --- !u!1 &1873085816
 GameObject:

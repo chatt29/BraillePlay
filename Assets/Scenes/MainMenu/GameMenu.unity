@@ -1084,12 +1084,12 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 467339185}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 90}
+  m_LocalScale: {x: 0.009259259, y: 0.009259259, z: 0.009259259}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1439342606}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -2775,6 +2775,10 @@ MonoBehaviour:
   lessonPopup: {fileID: 1146835948}
   logoutConfirmPanel: {fileID: 0}
   sceneLoader: {fileID: 1146835947}
+  voiceAudioSource: {fileID: 0}
+  logoutPromptClip: {fileID: 0}
+  logoutCancelledClip: {fileID: 0}
+  fallbackToTtsIfNoClip: 1
   announceWelcomeOnStart: 1
   loginSceneName: MainMenuNew
   logoutPromptMessage: Are you sure you want to log out? Press Enter to confirm or
@@ -3067,7 +3071,6 @@ RectTransform:
   - {fileID: 1871353047}
   - {fileID: 1383475310}
   - {fileID: 1146835945}
-  - {fileID: 467339186}
   - {fileID: 1422661019}
   - {fileID: 383236}
   m_Father: {fileID: 1622350656}
@@ -4864,6 +4867,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 695950392}
+  - {fileID: 467339186}
   - {fileID: 1622350656}
   - {fileID: 230724044}
   - {fileID: 636035363}

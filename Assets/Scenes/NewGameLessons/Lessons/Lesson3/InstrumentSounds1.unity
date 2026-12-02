@@ -1520,7 +1520,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2755924e73cb594fb2795bf62f9663c, type: 3}
   m_Name: 
@@ -1674,7 +1674,18 @@ MonoBehaviour:
   sfxAudioSource: {fileID: 1586095478}
   welcomeAudio: {fileID: 8300000, guid: 97472bdd040c3f74286ecc443db2f803, type: 3}
   letsLearnAudio: {fileID: 0}
-  lessonChoiceAudio: {fileID: 8300000, guid: 5d4b86cf1ba7dde4ebf8501eb84e4dc8, type: 3}
+  repeatLessonAudio: {fileID: 8300000, guid: 5d4b86cf1ba7dde4ebf8501eb84e4dc8, type: 3}
+  mainMenuSceneName: GameMenu
+  backToMenuAudio: {fileID: 0}
+  backKey: 8
+  longPressDuration: 1.5
+  stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
+  stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
+    go back to game menu, or Escape for no to stay on lesson.
+  stayOnLessonMessage: Staying on lesson.
+  confirmInputCooldown: 0.25
   welcomeMessage: 
   letsLearnMessage: 
   lessonChoiceMessage: 
@@ -1684,8 +1695,8 @@ MonoBehaviour:
     lessonAudio: {fileID: 8300000, guid: 4c7929d11927b5e4e89379943612da31, type: 3}
   lessons:
   - displayLabel: Maracas
-    question1Category: 
-    question2Category: 
+    question1Category: LOUD OR SOFT
+    question2Category: HIGH OR LOW PITCH
     introductionMessage: 
     introductionAudio: {fileID: 8300000, guid: c2a21424684dd40409a86302e60c1bd1, type: 3}
     instrumentSoundEffect: {fileID: 8300000, guid: 9877f08d8b3a696439b4ce2d4deca631, type: 3}
@@ -1710,8 +1721,8 @@ MonoBehaviour:
       supportMessage: 
       supportAudio: {fileID: 8300000, guid: f06b1840b46e60a429c2286c13bb82f7, type: 3}
   - displayLabel: Violin
-    question1Category: 
-    question2Category: 
+    question1Category: LOUD OR SOFT
+    question2Category: HIGH OR LOW PITCH
     introductionMessage: 
     introductionAudio: {fileID: 8300000, guid: 8624d976b8efa754d9e9532a2261a91c, type: 3}
     instrumentSoundEffect: {fileID: 8300000, guid: 4a31482cad5b71b4cb299b3445840322, type: 3}
@@ -1736,8 +1747,8 @@ MonoBehaviour:
       supportMessage: 
       supportAudio: {fileID: 8300000, guid: 2c14e0bc856731e4fb54437686d03201, type: 3}
   - displayLabel: Guitar
-    question1Category: 
-    question2Category: 
+    question1Category: LOUD OR SOFT
+    question2Category: HIGH OR LOW PITCH
     introductionMessage: 
     introductionAudio: {fileID: 8300000, guid: ac97a737237aaad46800b3712854118a, type: 3}
     instrumentSoundEffect: {fileID: 8300000, guid: 89578f59890358643a9c68ce20950c27, type: 3}
@@ -1781,7 +1792,9 @@ MonoBehaviour:
   sfxAudioSource: {fileID: 0}
   welcomeAudio: {fileID: 0}
   letsLearnAudio: {fileID: 0}
-  lessonChoiceAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 0}
+  mainMenuSceneName: GameMenu
+  backToMenuAudio: {fileID: 0}
   backKey: 8
   longPressDuration: 1.5
   stopLessonConfirmPanel: {fileID: 0}

@@ -16,7 +16,7 @@ public class TTSManager : MonoBehaviour
     public float pitch = 1f;
 
     [Tooltip("On by default so speech survives scene transitions instead of getting cut off mid-utterance when the scene that created it unloads.")]
-    public bool dontDestroyOnLoad = false;
+    public bool dontDestroyOnLoad = true;
 
     public bool debugLogs = true;
 
