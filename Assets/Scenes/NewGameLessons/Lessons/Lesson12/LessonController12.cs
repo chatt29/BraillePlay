@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,60 +11,64 @@ using UnityEngine;
 ///   Start -> lesson page 0 -> page 1 -> ... -> last page
 ///         -> plays "lesson choice" audio and waits:
 ///              Repeat -> restart the lesson pages from page 0
-///              Next   -> stops here and raises OnLessonPagesFinished
-///                        (QuizController12 listens to that and begins the quiz)
+///              Next   -> raises OnLessonPagesFinished
 ///
 /// Each page is either:
-///   - InformationOnly      : plays its beats (audio clips) in order, then moves on.
-///   - InteractivePractice  : plays its beats, then asks the learner to type the
-///                            practice word in Braille (capital indicator first when
-///                            required) and does not move on until it is correct.
+///   - InformationOnly      : plays its beats in order, then moves on.
+///   - InteractivePractice  : plays its beats, then requires the learner
+///                            to type the practice word correctly in Braille.
 ///
 /// Lesson practice is never scored.
-/// This class also owns the shared Braille alphabet data, which QuizController12 reuses.
+///
+/// SKIP LESSON:
+///   Space twice -> asks whether to skip.
+///   Next        -> confirms skip and starts the quiz.
+///   Backspace   -> cancels skip and restarts the current page.
+///   Back        -> cancels skip and restarts the current page.
+///   Repeat      -> replays the skip question.
 /// </summary>
 public class LessonController12 : MonoBehaviour
 {
     // -------------------------------------------------------------------------
-    // Shared Braille data (also used by QuizController12)
-    // Each string has 6 characters, one per dot (dot 1 .. dot 6), matching the
-    // pattern format produced by BrailleMapping ("100000" = dot 1 only).
+    // Shared Braille data
     // -------------------------------------------------------------------------
 
-    public static readonly Dictionary<char, string> BrailleAlphabetPatterns = new Dictionary<char, string>
+    public static readonly Dictionary<char, string> BrailleAlphabetPatterns =
+        new Dictionary<char, string>
     {
-        { 'A', "100000" }, { 'B', "110000" }, { 'C', "100100" }, { 'D', "100110" },
-        { 'E', "100010" }, { 'F', "110100" }, { 'G', "110110" }, { 'H', "110010" },
-        { 'I', "010100" }, { 'J', "010110" }, { 'K', "101000" }, { 'L', "111000" },
-        { 'M', "101100" }, { 'N', "101110" }, { 'O', "101010" }, { 'P', "111100" },
-        { 'Q', "111110" }, { 'R', "111010" }, { 'S', "011100" }, { 'T', "011110" },
-        { 'U', "101001" }, { 'V', "111001" }, { 'W', "010111" }, { 'X', "101101" },
+        { 'A', "100000" }, { 'B', "110000" }, { 'C', "100100" },
+        { 'D', "100110" }, { 'E', "100010" }, { 'F', "110100" },
+        { 'G', "110110" }, { 'H', "110010" }, { 'I', "010100" },
+        { 'J', "010110" }, { 'K', "101000" }, { 'L', "111000" },
+        { 'M', "101100" }, { 'N', "101110" }, { 'O', "101010" },
+        { 'P', "111100" }, { 'Q', "111110" }, { 'R', "111010" },
+        { 'S', "011100" }, { 'T', "011110" }, { 'U', "101001" },
+        { 'V', "111001" }, { 'W', "010111" }, { 'X', "101101" },
         { 'Y', "101111" }, { 'Z', "101011" },
     };
 
-    /// <summary>Braille capital indicator (Dot 6), typed immediately before a capitalized letter.</summary>
     public const string BrailleCapitalIndicatorPattern = "000001";
 
     // -------------------------------------------------------------------------
     // Communication with the quiz
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Raised when the learner presses Next after finishing the lesson pages.
-    /// QuizController12 subscribes to this to start the quiz.
-    /// </summary>
     public event Action OnLessonPagesFinished;
 
     // -------------------------------------------------------------------------
     // Lesson page data
     // -------------------------------------------------------------------------
 
-    public enum LessonPageType { InformationOnly, InteractivePractice }
+    public enum LessonPageType
+    {
+        InformationOnly,
+        InteractivePractice
+    }
 
     [Serializable]
     public class LessonInfoBeat
     {
-        [Tooltip("Developer reference only: what the audio says. Never shown or spoken.")]
+        [Tooltip("Developer reference only.")]
         [TextArea(2, 4)]
         public string transcript;
 
@@ -74,22 +79,18 @@ public class LessonController12 : MonoBehaviour
     public class LessonPage
     {
         [Header("Identity")]
-        [Tooltip("Developer label used in the Inspector and debug logs only.")]
         public string title;
 
         [Header("Page Type")]
-        [Tooltip("Information Only: plays the beats below, then moves on automatically.\nInteractive Practice: plays the beats below, then requires the learner to type 'Practice Word' correctly before moving on.")]
         public LessonPageType pageType = LessonPageType.InformationOnly;
 
-        [Header("Information Beats (played in order)")]
-        [Tooltip("Each beat is one audio clip, played in sequence. For an Interactive Practice page, these play BEFORE the practice prompt below.")]
-        public List<LessonInfoBeat> informationBeats = new List<LessonInfoBeat>();
+        [Header("Information Beats")]
+        public List<LessonInfoBeat> informationBeats =
+            new List<LessonInfoBeat>();
 
-        [Header("Interactive Practice (used only if Page Type = Interactive Practice)")]
-        [Tooltip("The word the learner must type, e.g. 'Bell'.")]
+        [Header("Interactive Practice")]
         public string practiceWord = "";
 
-        [Tooltip("If true, the first letter must be typed as a capital: preceded by the Braille capital indicator (Dot 6), followed by the remaining letters.")]
         public bool requireCapitalFirstLetter = true;
 
         public AudioClip promptAudio;
@@ -97,27 +98,30 @@ public class LessonController12 : MonoBehaviour
         public AudioClip wrongAudio;
         public AudioClip supportAudio;
 
-        /// <summary>
-        /// The expected Braille pattern sequence for practiceWord. If
-        /// requireCapitalFirstLetter is true, the capital indicator (Dot 6)
-        /// is inserted immediately before the first letter's pattern.
-        /// </summary>
         public List<string> GetTargetPatterns()
         {
             var patterns = new List<string>();
-            if (string.IsNullOrEmpty(practiceWord)) return patterns;
+
+            if (string.IsNullOrEmpty(practiceWord))
+                return patterns;
 
             bool isFirstLetter = true;
 
             foreach (char c in practiceWord)
             {
-                if (!char.IsLetter(c)) continue;
+                if (!char.IsLetter(c))
+                    continue;
 
                 if (isFirstLetter && requireCapitalFirstLetter)
                     patterns.Add(BrailleCapitalIndicatorPattern);
 
                 char upper = char.ToUpperInvariant(c);
-                patterns.Add(BrailleAlphabetPatterns.TryGetValue(upper, out string pattern) ? pattern : "000000");
+
+                patterns.Add(
+                    BrailleAlphabetPatterns.TryGetValue(upper, out string pattern)
+                        ? pattern
+                        : "000000"
+                );
 
                 isFirstLetter = false;
             }
@@ -135,21 +139,39 @@ public class LessonController12 : MonoBehaviour
     public AudioClip genericCorrectAudio;
     public AudioClip genericTryAgainAudio;
 
-    [Tooltip("Played after the last page: 'Press repeat to repeat the lesson or next to begin the quiz.'")]
     public AudioClip lessonChoiceAudio;
 
-    [Header("Lesson Pages (Information Only / Interactive Practice)")]
+    [Header("Lesson Pages")]
     public List<LessonPage> lessonPages = new List<LessonPage>();
 
     [Header("Timing")]
     public float delayAfterVoice = 0.35f;
-    [Tooltip("Silent wait used when an audio clip is missing, so the flow keeps its pacing.")]
     public float noAudioTextDelay = 2f;
     public float delayAfterCorrect = 0.75f;
 
     [Header("Support Settings")]
     public int mistakesBeforeSupport = 3;
     public bool resetMistakesAfterSupport = true;
+
+    // -------------------------------------------------------------------------
+    // Skip lesson settings
+    // -------------------------------------------------------------------------
+
+    [Header("Skip Lesson")]
+    public bool enableDoubleSpaceSkip = true;
+
+    [Tooltip("Audio asking whether the learner wants to skip the lesson.")]
+    public AudioClip skipPromptAudio;
+
+    [Tooltip("Optional audio played after the learner cancels skipping.")]
+    public AudioClip skipCancelledAudio;
+
+    [Tooltip("Maximum time between the two Space presses.")]
+    public float doubleSpaceWindow = 0.4f;
+
+    // -------------------------------------------------------------------------
+    // Debug
+    // -------------------------------------------------------------------------
 
     [Header("Debug")]
     public bool logDebug = true;
@@ -165,9 +187,20 @@ public class LessonController12 : MonoBehaviour
     private bool waitingForLessonChoice = false;
     private bool pageWaitingForCapitalIndicator = true;
 
-    private readonly List<string> currentPagePracticeTypedPatterns = new List<string>();
+    private readonly List<string> currentPagePracticeTypedPatterns =
+        new List<string>();
 
     private Coroutine flowRoutine;
+
+    // Skip state
+    private bool awaitingSkipConfirmation = false;
+    private bool lessonFinished = false;
+
+    private float lastSpaceTime = -10f;
+
+    // Prevents an input event from immediately answering the prompt
+    // during the same frame that the prompt was opened.
+    private int skipPromptFrame = -1;
 
     // -------------------------------------------------------------------------
     // Unity events
@@ -178,6 +211,10 @@ public class LessonController12 : MonoBehaviour
         BrailleMapping.OnBrailleChordSubmitted += HandleBrailleChordSubmitted;
         BrailleMapping.OnRepeat += HandleRepeat;
         BrailleMapping.OnYesOrNext += HandleNext;
+
+        // Backspace / No and Back both cancel the skip question.
+        BrailleMapping.OnDeleteOrNo += HandleNo;
+        BrailleMapping.OnBack += HandleNo;
     }
 
     private void OnDisable()
@@ -185,6 +222,9 @@ public class LessonController12 : MonoBehaviour
         BrailleMapping.OnBrailleChordSubmitted -= HandleBrailleChordSubmitted;
         BrailleMapping.OnRepeat -= HandleRepeat;
         BrailleMapping.OnYesOrNext -= HandleNext;
+
+        BrailleMapping.OnDeleteOrNo -= HandleNo;
+        BrailleMapping.OnBack -= HandleNo;
     }
 
     private void Start()
@@ -195,14 +235,43 @@ public class LessonController12 : MonoBehaviour
         waitingForPagePracticeAnswer = false;
         waitingForLessonChoice = false;
 
+        awaitingSkipConfirmation = false;
+        lessonFinished = false;
+
+        lastSpaceTime = -10f;
+        skipPromptFrame = -1;
+
         StartLessonPage(0);
+    }
+
+    private void Update()
+    {
+        if (!enableDoubleSpaceSkip)
+            return;
+
+        if (lessonFinished || waitingForLessonChoice)
+            return;
+
+        if (!Input.GetKeyDown(KeyCode.Space))
+            return;
+
+        float now = Time.unscaledTime;
+
+        if (now - lastSpaceTime <= doubleSpaceWindow)
+        {
+            lastSpaceTime = -10f;
+            OnSpaceDoublePressed();
+        }
+        else
+        {
+            lastSpaceTime = now;
+        }
     }
 
     // -------------------------------------------------------------------------
     // Coroutine helpers
     // -------------------------------------------------------------------------
 
-    /// <summary>Stops the current flow coroutine (if any) and starts a new one.</summary>
     private void RunFlow(IEnumerator routine)
     {
         StopFlow();
@@ -218,11 +287,6 @@ public class LessonController12 : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Plays the given clips one after another and waits for each to finish.
-    /// If nothing could be played (no clips / no AudioSource), waits fallbackWait
-    /// so the flow keeps its pacing.
-    /// </summary>
     private IEnumerator PlayVoice(float fallbackWait, params AudioClip[] clips)
     {
         bool playedAny = false;
@@ -231,11 +295,13 @@ public class LessonController12 : MonoBehaviour
         {
             foreach (AudioClip clip in clips)
             {
-                if (clip == null) continue;
+                if (clip == null)
+                    continue;
 
                 voiceAudioSource.Stop();
                 voiceAudioSource.clip = clip;
                 voiceAudioSource.Play();
+
                 playedAny = true;
 
                 yield return new WaitForSeconds(clip.length);
@@ -254,24 +320,30 @@ public class LessonController12 : MonoBehaviour
     {
         if (index < 0 || index >= lessonPages.Count)
         {
+            currentPageIndex = lessonPages.Count;
             RunFlow(FinishLessonPagesAndWaitForChoice());
             return;
         }
 
         currentPageIndex = index;
+
         waitingForPagePracticeAnswer = false;
         pagePracticeMistakeCount = 0;
+
         currentPagePracticeTypedPatterns.Clear();
 
         if (logDebug)
-            Debug.Log($"Starting lesson page {index}: {lessonPages[index].title}");
+        {
+            Debug.Log(
+                $"Starting lesson page {index}: {lessonPages[index].title}"
+            );
+        }
 
         RunFlow(PlayLessonPage(lessonPages[index]));
     }
 
     private IEnumerator PlayLessonPage(LessonPage page)
     {
-        // Play every information beat in order (the "mini-lecture" part).
         foreach (LessonInfoBeat beat in page.informationBeats)
         {
             yield return PlayVoice(noAudioTextDelay, beat.audio);
@@ -280,8 +352,6 @@ public class LessonController12 : MonoBehaviour
 
         if (page.pageType == LessonPageType.InteractivePractice)
         {
-            // Sets waitingForPagePracticeAnswer and returns; further progress
-            // is driven by HandleBrailleChordSubmitted from here on.
             yield return AskPagePracticeInput(page);
         }
         else
@@ -290,11 +360,6 @@ public class LessonController12 : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Plays the practice prompt and starts waiting for the learner to type the
-    /// practice word. Used for the first ask and every re-ask after a wrong
-    /// answer or a support message.
-    /// </summary>
     private IEnumerator AskPagePracticeInput(LessonPage page)
     {
         yield return PlayVoice(noAudioTextDelay, page.promptAudio);
@@ -310,6 +375,145 @@ public class LessonController12 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
+    // Skip lesson: double Space
+    // -------------------------------------------------------------------------
+
+    private void OnSpaceDoublePressed()
+    {
+        if (!enableDoubleSpaceSkip)
+            return;
+
+        if (awaitingSkipConfirmation)
+            return;
+
+        if (lessonFinished || waitingForLessonChoice)
+            return;
+
+        if (currentPageIndex < 0 ||
+            currentPageIndex >= lessonPages.Count)
+            return;
+
+        awaitingSkipConfirmation = true;
+
+        // Ignore Braille practice input while the skip question is active.
+        waitingForPagePracticeAnswer = false;
+
+        if (logDebug)
+            Debug.Log("LessonController12: skip confirmation requested.");
+
+        StartSkipPrompt();
+    }
+
+    private void StartSkipPrompt()
+    {
+        StopFlow();
+
+        if (voiceAudioSource != null)
+            voiceAudioSource.Stop();
+
+        // Record the frame in which the prompt starts.
+        skipPromptFrame = Time.frameCount;
+
+        RunFlow(AskSkipRoutine());
+    }
+
+    private IEnumerator AskSkipRoutine()
+    {
+        yield return PlayVoice(noAudioTextDelay, skipPromptAudio);
+    }
+
+    /// <summary>
+    /// Repeat replays the skip question without cancelling it.
+    /// </summary>
+    private void ReplaySkipPrompt()
+    {
+        if (!awaitingSkipConfirmation)
+            return;
+
+        if (logDebug)
+            Debug.Log("LessonController12: replaying skip question.");
+
+        StartSkipPrompt();
+    }
+
+    /// <summary>
+    /// Next confirms the skip and hands control to the quiz.
+    /// </summary>
+    private void ConfirmSkip()
+    {
+        if (!awaitingSkipConfirmation)
+            return;
+
+        awaitingSkipConfirmation = false;
+        waitingForPagePracticeAnswer = false;
+        waitingForLessonChoice = false;
+        lessonFinished = true;
+
+        StopFlow();
+
+        if (voiceAudioSource != null)
+            voiceAudioSource.Stop();
+
+        if (logDebug)
+        {
+            Debug.Log(
+                "LessonController12: lesson skipped. Starting quiz."
+            );
+        }
+
+        OnLessonPagesFinished?.Invoke();
+    }
+
+    /// <summary>
+    /// Backspace or Back cancels the skip question.
+    /// </summary>
+    private void CancelSkip()
+    {
+        if (!awaitingSkipConfirmation)
+            return;
+
+        awaitingSkipConfirmation = false;
+
+        if (logDebug)
+            Debug.Log("LessonController12: skip cancelled.");
+
+        StopFlow();
+
+        if (voiceAudioSource != null)
+            voiceAudioSource.Stop();
+
+        RunFlow(CancelSkipRoutine());
+    }
+
+    private IEnumerator CancelSkipRoutine()
+    {
+        if (skipCancelledAudio != null)
+        {
+            yield return PlayVoice(0f, skipCancelledAudio);
+        }
+
+        // Restart the page that was interrupted by the skip question.
+        StartLessonPage(currentPageIndex);
+    }
+
+    // -------------------------------------------------------------------------
+    // Skip question input handlers
+    // -------------------------------------------------------------------------
+
+    private void HandleNo()
+    {
+        if (!awaitingSkipConfirmation)
+            return;
+
+        // Ignore an input event occurring in the same frame
+        // that the skip prompt was opened or replayed.
+        if (Time.frameCount == skipPromptFrame)
+            return;
+
+        CancelSkip();
+    }
+
+    // -------------------------------------------------------------------------
     // Practice input handling
     // -------------------------------------------------------------------------
 
@@ -318,20 +522,22 @@ public class LessonController12 : MonoBehaviour
         if (!waitingForPagePracticeAnswer)
             return;
 
+        if (awaitingSkipConfirmation || lessonFinished)
+            return;
+
         HandlePagePracticeLetterInput(submittedPattern);
     }
 
-    /// <summary>
-    /// Accumulates one completed Braille cell (capital indicator or letter) into
-    /// the practice word. The word is validated once as many cells have been
-    /// typed as the target requires.
-    /// </summary>
     private void HandlePagePracticeLetterInput(string pattern)
     {
+        if (currentPageIndex < 0 ||
+            currentPageIndex >= lessonPages.Count)
+            return;
+
         LessonPage page = lessonPages[currentPageIndex];
+
         List<string> targetPatterns = page.GetTargetPatterns();
 
-        // First input must be the capital indicator (when required).
         if (pageWaitingForCapitalIndicator)
         {
             if (pattern != BrailleCapitalIndicatorPattern)
@@ -343,13 +549,14 @@ public class LessonController12 : MonoBehaviour
 
             pageWaitingForCapitalIndicator = false;
             currentPagePracticeTypedPatterns.Add(pattern);
+
             return;
         }
 
         currentPagePracticeTypedPatterns.Add(pattern);
 
         if (currentPagePracticeTypedPatterns.Count < targetPatterns.Count)
-            return; // still typing the word
+            return;
 
         waitingForPagePracticeAnswer = false;
 
@@ -380,18 +587,24 @@ public class LessonController12 : MonoBehaviour
         pagePracticeMistakeCount++;
 
         if (pagePracticeMistakeCount >= mistakesBeforeSupport)
+        {
             RunFlow(HandlePagePracticeSupportThenRetry(page));
+        }
         else
+        {
             RunFlow(HandlePagePracticeWrongAnswer(page));
+        }
     }
 
     // -------------------------------------------------------------------------
-    // Correct / Wrong / Support (practice)
+    // Correct / Wrong / Support
     // -------------------------------------------------------------------------
 
     private IEnumerator HandlePagePracticeCorrectAnswer(LessonPage page)
     {
-        AudioClip clip = page.successAudio != null ? page.successAudio : genericCorrectAudio;
+        AudioClip clip = page.successAudio != null
+            ? page.successAudio
+            : genericCorrectAudio;
 
         yield return PlayVoice(noAudioTextDelay, clip);
         yield return new WaitForSeconds(delayAfterCorrect);
@@ -401,7 +614,9 @@ public class LessonController12 : MonoBehaviour
 
     private IEnumerator HandlePagePracticeWrongAnswer(LessonPage page)
     {
-        AudioClip clip = page.wrongAudio != null ? page.wrongAudio : genericTryAgainAudio;
+        AudioClip clip = page.wrongAudio != null
+            ? page.wrongAudio
+            : genericTryAgainAudio;
 
         yield return PlayVoice(noAudioTextDelay, clip);
 
@@ -419,7 +634,7 @@ public class LessonController12 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // End of lesson: Repeat or go to the quiz
+    // End of lesson: Repeat or Next
     // -------------------------------------------------------------------------
 
     private IEnumerator FinishLessonPagesAndWaitForChoice()
@@ -430,16 +645,27 @@ public class LessonController12 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Repeat / Next handlers
+    // Repeat handler
     // -------------------------------------------------------------------------
 
     private void HandleRepeat()
     {
+        // During skip confirmation, Repeat replays the skip question.
+        if (awaitingSkipConfirmation)
+        {
+            ReplaySkipPrompt();
+            return;
+        }
+
+        if (lessonFinished)
+            return;
+
         if (waitingForPagePracticeAnswer)
         {
-            // Restart the current page's practice prompt from scratch.
             LessonPage page = lessonPages[currentPageIndex];
+
             pagePracticeMistakeCount = 0;
+
             RunFlow(AskPagePracticeInput(page));
             return;
         }
@@ -451,20 +677,39 @@ public class LessonController12 : MonoBehaviour
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Next handler
+    // -------------------------------------------------------------------------
+
     private void HandleNext()
     {
+        // During skip confirmation, Next confirms skipping.
+        if (awaitingSkipConfirmation)
+        {
+            ConfirmSkip();
+            return;
+        }
+
+        if (lessonFinished)
+            return;
+
         if (!waitingForLessonChoice)
             return;
 
         waitingForLessonChoice = false;
+        lessonFinished = true;
 
-        // Lesson is over: silence anything still playing and hand control to the quiz.
         StopFlow();
+
         if (voiceAudioSource != null)
             voiceAudioSource.Stop();
 
         if (logDebug)
-            Debug.Log("LessonController12: lesson pages finished, handing over to the quiz.");
+        {
+            Debug.Log(
+                "LessonController12: lesson pages finished. Starting quiz."
+            );
+        }
 
         OnLessonPagesFinished?.Invoke();
     }

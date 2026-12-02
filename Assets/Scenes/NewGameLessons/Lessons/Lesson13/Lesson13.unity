@@ -1463,6 +1463,11 @@ MonoBehaviour:
       audio: {fileID: 8300000, guid: 3c88802a8e0ad7049b36c8da0827f787, type: 3}
   delayAfterVoice: 0.35
   delayBetweenStoryLines: 0.5
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipPromptTranscript: Do you want to skip the lesson? Press next to skip, or repeat
+    to keep going.
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  doubleSpaceWindow: 0.4
   logDebug: 1
 --- !u!114 &1586095489
 MonoBehaviour:
@@ -1491,7 +1496,7 @@ MonoBehaviour:
   repeatKey: 114
   submitKey: 13
   deleteOrNoKey: 8
-  yesOrNextKey: 32
+  yesOrNextKey: 13
   loginKey: 13
   spaceKey: 32
   correctKey: 49

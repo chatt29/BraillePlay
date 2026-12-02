@@ -11,6 +11,12 @@ using UnityEngine;
 ///     -> "Repeat the lesson pages or go to the quiz?" choice
 ///        Repeat -> restart the pages      Next -> hands control to QuizController9.BeginQuiz()
 ///
+/// Skip shortcut (while the lesson pages are playing):
+///   Press Space twice quickly -> "Do you want to skip the lesson?"
+///     Next (Yes)            -> skip straight to the quiz
+///     Backspace / Back (No) -> carry on with the lesson
+///     Repeat                -> hear the question again
+///
 /// This script never scores anything. All scoring lives in QuizController9.
 /// It also owns the shared Braille tables, which QuizController9 reads.
 /// </summary>
@@ -146,6 +152,23 @@ public class LessonController9 : MonoBehaviour
         "You have finished the lesson pages. Press repeat to repeat them or press next to begin the quiz.";
     public AudioClip lessonChoiceAudio;
 
+    [Header("Skip Lesson (press Space twice)")]
+    [Tooltip("ON: pressing Space twice while the lesson pages are playing asks whether to skip the lesson.")]
+    public bool enableDoubleSpaceSkip = true;
+    [Tooltip("Max seconds between the two Space presses for them to count as a double press.")]
+    public float doubleSpaceWindow = 0.4f;
+    [TextArea(2, 4)]
+    public string skipQuestionMessage =
+        "Do you want to skip the lesson? Press next to skip, or press back to continue the lesson.";
+    [Tooltip("Recorded question, e.g. \"Do you want to skip the lesson? Press Next to skip, or Back to continue.\"")]
+    public AudioClip skipQuestionAudio;
+    [TextArea(2, 4)] public string skipCancelledMessage = "Okay, continuing the lesson.";
+    [Tooltip("Optional, played when the learner answers No. Leave empty to continue silently.")]
+    public AudioClip skipCancelledAudio;
+    [TextArea(2, 4)] public string skipConfirmedMessage = "Skipping the lesson.";
+    [Tooltip("Optional, played when the learner answers Yes, just before the quiz starts. Leave empty to go straight to the quiz.")]
+    public AudioClip skipConfirmedAudio;
+
     [Header("Audio")]
     public AudioSource voiceAudioSource;
     public AudioClip genericCorrectAudio;
@@ -175,6 +198,12 @@ public class LessonController9 : MonoBehaviour
     private bool waitingForLessonChoice;
     private int practiceMistakeCount;
 
+    // Skip-lesson shortcut
+    private float lastSpaceTime = -10f;
+    private bool waitingForSkipConfirmation;
+    private bool resumeAtPractice;           // was the learner mid-practice when the skip question opened?
+    private int skipPromptFrame = -1;        // frame the question opened (ignores the same key press)
+
     // Braille entries typed so far for the practice word (capital indicator included).
     private readonly List<string> typedPatterns = new List<string>();
 
@@ -189,6 +218,9 @@ public class LessonController9 : MonoBehaviour
         BrailleMapping.OnBrailleChordSubmitted += HandleBrailleChordSubmitted;
         BrailleMapping.OnRepeat += HandleRepeat;
         BrailleMapping.OnYesOrNext += HandleNext;
+        BrailleMapping.OnSpace += HandleSpace;            // Space key (double press = skip question)
+        BrailleMapping.OnDeleteOrNo += HandleNo;          // Backspace = No
+        BrailleMapping.OnBack += HandleNo;                // Back = No
     }
 
     private void OnDisable()
@@ -196,6 +228,9 @@ public class LessonController9 : MonoBehaviour
         BrailleMapping.OnBrailleChordSubmitted -= HandleBrailleChordSubmitted;
         BrailleMapping.OnRepeat -= HandleRepeat;
         BrailleMapping.OnYesOrNext -= HandleNext;
+        BrailleMapping.OnSpace -= HandleSpace;
+        BrailleMapping.OnDeleteOrNo -= HandleNo;
+        BrailleMapping.OnBack -= HandleNo;
     }
 
     private void Start()
@@ -430,6 +465,114 @@ public class LessonController9 : MonoBehaviour
             yield return null;
     }
 
+    /// <summary>Ends the lesson phase and starts the quiz. Used by Next (lesson choice) and by Skip.</summary>
+    private void HandOffToQuiz()
+    {
+        if (quizController == null)
+        {
+            Debug.LogError("[LessonController9] No QuizController9 assigned - cannot begin the quiz.");
+            return;
+        }
+
+        // Lesson phase is over: stop listening, silence the lesson audio, hand over.
+        waitingForLessonChoice = false;
+        waitingForSkipConfirmation = false;
+        waitingForPracticeAnswer = false;
+        lessonPhaseActive = false;
+        StopFlow();
+
+        quizController.BeginQuiz();
+    }
+
+    // -------------------------------------------------------------------------
+    // Skip the lesson: Space twice -> "Do you want to skip the lesson?"
+    // -------------------------------------------------------------------------
+
+    /// <summary>Counts Space presses; two within doubleSpaceWindow open the skip question.</summary>
+    private void HandleSpace()
+    {
+        if (!enableDoubleSpaceSkip || !lessonPhaseActive) return;
+
+        // Only while the lesson pages are running (not at the final Repeat/Next choice,
+        // where Next already goes to the quiz, and not while the question is open).
+        if (waitingForLessonChoice || waitingForSkipConfirmation) return;
+
+        float now = Time.unscaledTime;
+
+        if (now - lastSpaceTime <= doubleSpaceWindow)
+        {
+            lastSpaceTime = -10f;
+            RequestSkipConfirmation();
+        }
+        else
+        {
+            lastSpaceTime = now;
+        }
+    }
+
+    private void RequestSkipConfirmation()
+    {
+        if (currentPageIndex < 0 || currentPageIndex >= lessonPages.Count) return;
+
+        // Remember whether the learner was in the middle of a practice word,
+        // so "No" can pick up from the practice prompt instead of the page start.
+        resumeAtPractice = waitingForPracticeAnswer;
+
+        waitingForPracticeAnswer = false;   // typing is paused while the question is open
+        waitingForSkipConfirmation = true;
+        skipPromptFrame = Time.frameCount;
+
+        if (logDebug)
+            Debug.Log("[LessonController9] Space x2 - asking whether to skip the lesson.");
+
+        RunFlow(AskSkipQuestion());
+    }
+
+    private IEnumerator AskSkipQuestion()
+    {
+        // The flag is already raised, so the learner can answer while this is playing.
+        yield return Speak(skipQuestionMessage, skipQuestionAudio);
+
+        // Stays here until Next (yes), Back / Backspace (no) or Repeat (ask again).
+    }
+
+    private void ConfirmSkip()
+    {
+        waitingForSkipConfirmation = false;
+        RunFlow(SkipToQuizFlow());
+    }
+
+    private IEnumerator SkipToQuizFlow()
+    {
+        if (skipConfirmedAudio != null)
+            yield return Speak(skipConfirmedMessage, skipConfirmedAudio);
+
+        HandOffToQuiz();
+    }
+
+    private void CancelSkip()
+    {
+        waitingForSkipConfirmation = false;
+        RunFlow(ResumeAfterSkipCancelled());
+    }
+
+    private IEnumerator ResumeAfterSkipCancelled()
+    {
+        if (skipCancelledAudio != null)
+        {
+            yield return Speak(skipCancelledMessage, skipCancelledAudio);
+            yield return new WaitForSeconds(delayAfterVoice);
+        }
+
+        if (currentPageIndex < 0 || currentPageIndex >= lessonPages.Count)
+            yield break;
+
+        if (resumeAtPractice)
+            yield return AskPracticeInput(lessonPages[currentPageIndex]);   // back to the practice prompt
+        else
+            StartLessonPage(currentPageIndex);                              // replay the current page
+    }
+
     // -------------------------------------------------------------------------
     // Input handlers
     // -------------------------------------------------------------------------
@@ -446,6 +589,13 @@ public class LessonController9 : MonoBehaviour
     {
         if (!lessonPhaseActive)
             return;
+
+        // Skip question open: Repeat = hear the question again.
+        if (waitingForSkipConfirmation)
+        {
+            RunFlow(AskSkipQuestion());
+            return;
+        }
 
         if (waitingForPracticeAnswer)
         {
@@ -468,20 +618,34 @@ public class LessonController9 : MonoBehaviour
 
     private void HandleNext()
     {
-        if (!lessonPhaseActive || !waitingForLessonChoice)
+        if (!lessonPhaseActive)
             return;
 
-        if (quizController == null)
+        // Skip question open: Next = Yes, skip the lesson.
+        // (Ignored on the frame the question opened, so the second Space press that
+        // opened it can't also answer it.)
+        if (waitingForSkipConfirmation)
         {
-            Debug.LogError("[LessonController9] No QuizController9 assigned - cannot begin the quiz.");
+            if (Time.frameCount == skipPromptFrame) return;
+
+            ConfirmSkip();
             return;
         }
 
-        // Lesson phase is over: stop listening, silence the lesson audio, hand over.
-        waitingForLessonChoice = false;
-        lessonPhaseActive = false;
-        StopFlow();
+        if (!waitingForLessonChoice)
+            return;
 
-        quizController.BeginQuiz();
+        HandOffToQuiz();
+    }
+
+    /// <summary>Backspace / Back: "No" to the skip question.</summary>
+    private void HandleNo()
+    {
+        if (!lessonPhaseActive || !waitingForSkipConfirmation)
+            return;
+
+        if (Time.frameCount == skipPromptFrame) return;
+
+        CancelSkip();
     }
 }

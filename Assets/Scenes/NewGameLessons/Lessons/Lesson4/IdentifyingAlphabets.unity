@@ -1538,6 +1538,13 @@ MonoBehaviour:
   lessonCompleteMessage: Great job! You've practiced the whole alphabet. Press repeat
     to practice again, or press next to begin the quiz.
   lessonCompleteAudio: {fileID: 8300000, guid: 5bceced3cf835be4191fc5ce58ef2686, type: 3}
+  skipPromptMessage: Do you want to skip the lesson? Press next for yes, or repeat
+    for no.
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  lessonRepeatAudio: {fileID: 0}
+  skipKey: 32
+  doublePressWindow: 0.4
   lessonPages:
   - lessonText: 
     lessonAudio: {fileID: 8300000, guid: cb249ee8b4298f64696943943a9b1388, type: 3}

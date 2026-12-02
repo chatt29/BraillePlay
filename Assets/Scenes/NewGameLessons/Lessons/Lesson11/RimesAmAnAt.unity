@@ -2032,6 +2032,15 @@ MonoBehaviour:
   missingAudioDelay: 0.5
   mistakesBeforeSupport: 3
   resetMistakesAfterSupport: 1
+  enableDoubleSpaceSkip: 1
+  doubleSpaceWindow: 0.4
+  skipPromptMessage: Do you want to skip the lesson? Press next to skip, or press
+    back to continue the lesson.
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledMessage: Okay, continuing the lesson.
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  skipConfirmedMessage: Skipping the lesson.
+  skipConfirmedAudio: {fileID: 8300000, guid: 6e2359e2458257942a6930f5f88e9fa7, type: 3}
   logDebug: 1
 --- !u!114 &1586095487
 MonoBehaviour:
