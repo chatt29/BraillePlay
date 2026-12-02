@@ -6,8 +6,9 @@ using UnityEngine;
 
 /// <summary>
 /// Lesson 19 quiz - "Miki and Nikki".
-/// Owns the quiz side of the scene: Multiple Choice, True/False and the
-/// "Typed Answer" question type (the learner types the answer in Braille),
+/// Owns the quiz side of the scene: Multiple Choice, True/False, the
+/// "Typed Answer" question type (the learner types the answer in Braille) and
+/// the "Sequence Quiz" (the learner types event numbers in story order),
 /// wrong/support/repeat-story handling, scoring, high score, final
 /// announcement, and the "play again or finish?" decision.
 ///
@@ -21,6 +22,13 @@ using UnityEngine;
 ///   - Repeat (R) once ............ repeats the question.
 ///   - Repeat (R) twice ........... reads the currently typed answer aloud.
 ///   - Hold R for 2 seconds ....... replays the typing instructions.
+///
+/// Sequence Quiz controls:
+///   - Number sign (dots 3,4,5,6), Enter ... turns on number input.
+///   - a-i chords, Enter ................... type 1-9 (e.g. #abedc = 12543).
+///   - Enter (no dots), then Enter ......... submit (only when every event is numbered).
+///   - Backspace / Back .................... erases the last digit (or cancels an unused #).
+///   - Repeat (R) .......................... repeats the question, then its jumbled events.
 ///
 /// Audio-only: no UI and NO text-to-speech. Plays all audio through
 /// LessonController19.PlayVoice so only one script touches the AudioSource.
@@ -98,6 +106,42 @@ public class QuizController19 : MonoBehaviour
     }
 
     [Serializable]
+    public class SequenceEvent
+    {
+        // Must stay the first field: Unity shows it as the list element's title ("Event 1" instead of "Element 0").
+        [Tooltip("Filled in automatically.")]
+        public string label;
+
+        [Tooltip("Optional note for authors / debug log only. e.g. The girls woke up early.")]
+        public string eventTranscript;
+        [Tooltip("Recorded narration of this event. If 'Event Word Audio' is empty, record the number inside the clip, e.g. \"Event 1: The girls woke up early.\"")]
+        public AudioClip eventAudio;
+    }
+
+    [Serializable]
+    public class SequenceQuestion
+    {
+        [Tooltip("Optional note for authors / debug log only.")]
+        [TextArea(2, 4)] public string questionTranscript;
+        public AudioClip questionAudio;
+
+        [Header("Optional sound effect played before the question")]
+        public AudioClip soundEffectAudio;
+
+        [Header("Events in JUMBLED (displayed) order: element 0 = Event 1. Use 2 to 9 events.")]
+        public List<SequenceEvent> events = new List<SequenceEvent>();
+
+        [Header("Correct chronological order as digits only, e.g. 12543")]
+        public string correctOrder;
+
+        [Header("Feedback")]
+        public AudioClip successAudio;
+
+        [Header("Support (falls back to the lesson's Support Audio if empty)")]
+        public AudioClip supportAudio;
+    }
+
+    [Serializable]
     public class LessonQuiz
     {
         [Tooltip("For your own reference. Order MUST match LessonController19.lessons.")]
@@ -109,8 +153,11 @@ public class QuizController19 : MonoBehaviour
         [Header("True or False (asked after Multiple Choice)")]
         public List<TrueFalseQuestion> trueFalseQuestions = new List<TrueFalseQuestion>();
 
-        [Header("Typed Answer (asked last)")]
+        [Header("Typed Answer (asked after True or False)")]
         public List<TypedAnswerQuestion> typedQuestions = new List<TypedAnswerQuestion>();
+
+        [Header("Sequence Quiz (asked last)")]
+        public List<SequenceQuestion> sequenceQuestions = new List<SequenceQuestion>();
 
         [Header("Support After Mistakes (lesson-level fallback)")]
         public AudioClip supportAudio;
@@ -213,6 +260,34 @@ public class QuizController19 : MonoBehaviour
     [Tooltip("Said when the learner answers No to the submit question. e.g. \"Okay, keep typing.\" (optional)")]
     public AudioClip keepTypingAudio;
 
+    [Header("Sequence Quiz Settings")]
+    [Tooltip("Number sign (#) = dots 3,4,5,6. Pattern = Dot1..Dot6 as 0/1.")]
+    public string numberSignChord = "001111";
+    [Tooltip("ON: the jumbled events are read automatically after each sequence question.")]
+    public bool readEventsAfterQuestion = true;
+    [Tooltip("ON: after a wrong sequence answer, offer the story again (same as other quiz types; needs 'Enable Repeat Story Prompt'). OFF: just ask the sequence question again.")]
+    public bool sequenceUsesStoryPrompt = true;
+    [Tooltip("Pause between events while they are read.")]
+    public float eventReadDelay = 0.5f;
+
+    [Header("Sequence Quiz Audio (recorded clips only - no TTS)")]
+    [Tooltip("Plays before the first sequence question. Input is locked until it ends. e.g. \"Listen to the events. Type their numbers in the order they happened in the story. First type the number sign, dots 3 4 5 6, and press Enter. Then type A for 1, B for 2, C for 3, D for 4, E for 5, pressing Enter after each. Do not use spaces. Press R to hear the question and events again. When you are done, press Enter again, then Enter to submit.\"")]
+    public AudioClip sequenceInstructionAudio;
+    [Tooltip("Optional. \"Event\", played before the number and the event clip. Leave empty if each event clip already says \"Event 1: ...\".")]
+    public AudioClip eventWordAudio;
+    [Tooltip("Said when the number sign is typed. e.g. \"number sign\"")]
+    public AudioClip numberSignAudio;
+    [Tooltip("e.g. \"Type the number sign first.\"")]
+    public AudioClip needNumberSignAudio;
+    [Tooltip("e.g. \"That is not one of the event numbers.\"")]
+    public AudioClip invalidNumberAudio;
+    [Tooltip("e.g. \"You already used that number.\"")]
+    public AudioClip repeatedNumberAudio;
+    [Tooltip("e.g. \"Do not use spaces.\"")]
+    public AudioClip noSpaceAudio;
+    [Tooltip("e.g. \"Your sequence is not complete. Type a number for every event.\"")]
+    public AudioClip incompleteSequenceAudio;
+
     [Header("Final Score Audio")]
     public AudioClip genericCompletedAudio;
     public AudioClip yourScoreIsAudio;
@@ -246,6 +321,7 @@ public class QuizController19 : MonoBehaviour
     private enum QuizState
     {
         Inactive,                   // lesson phase, or between lessons
+        SequenceInstructions,       // Sequence Quiz instructions playing: all input is ignored
         AwaitingAnswer,             // Multiple Choice / True-False: question playing / listening for Dot1-3
         AwaitingTypedAnswer,        // Typed Answer: learner is typing in Braille
         AwaitingSubmitConfirmation, // Typed Answer: "Submit your answer?" Enter = yes, Backspace/Back = no
@@ -255,7 +331,7 @@ public class QuizController19 : MonoBehaviour
         AwaitingEndDecision         // final prompt: Repeat = play again, Next/Back = finish
     }
 
-    private enum QuestionKind { MultipleChoice, TrueFalse, Typed }
+    private enum QuestionKind { MultipleChoice, TrueFalse, Typed, Sequence }
 
     private QuizState state = QuizState.Inactive;
 
@@ -268,10 +344,12 @@ public class QuizController19 : MonoBehaviour
 
     private bool returningToMenu = false;
     private bool typingInstructionPlayed = false;
+    private bool sequenceInstructionPlayed = false;   // reset for each lesson
 
     // Typed answer buffer
     private readonly StringBuilder typedAnswer = new StringBuilder();
     private bool pendingCapital = false;
+    private bool numberMode = false;                  // Sequence Quiz: number sign is active
 
     // Single / double press of R (typed questions only)
     private int repeatTapCount = 0;
@@ -292,6 +370,8 @@ public class QuizController19 : MonoBehaviour
         public AudioClip successAudio;
         public AudioClip supportAudio;
         public List<string> acceptedAnswers;   // typed questions only
+        public List<SequenceEvent> events;     // sequence questions only
+        public string correctOrder;            // sequence questions only
     }
 
     // Standard (Grade 1) Braille letters. Pattern = Dot1..Dot6 left to right, 1 = raised.
@@ -344,7 +424,74 @@ public class QuizController19 : MonoBehaviour
         if (letterAudios == null || letterAudios.Count < 26)
             Debug.LogWarning("[QuizController19] letterAudios needs 26 clips (a-z) so typed letters can be spoken.");
 
+        ValidateSequenceQuestions();
+
         ResetQuizScore();
+    }
+
+    // -------------------------------------------------------------------------
+    // Inspector helpers (Sequence Quiz)
+    // -------------------------------------------------------------------------
+
+    private void OnValidate()
+    {
+        if (lessonQuizzes == null) return;
+
+        foreach (LessonQuiz quiz in lessonQuizzes)
+        {
+            if (quiz?.sequenceQuestions == null) continue;
+
+            foreach (SequenceQuestion question in quiz.sequenceQuestions)
+            {
+                if (question?.events == null) continue;
+
+                for (int i = 0; i < question.events.Count; i++)
+                {
+                    if (question.events[i] != null)
+                        question.events[i].label = $"Event {i + 1}";
+                }
+            }
+        }
+    }
+
+    /// <summary>Right-click the component title (or use its three-dot menu) to run this.
+    /// Fills the first sequence question of the first lesson. Assigned audio clips are kept.</summary>
+    [ContextMenu("Fill Finn Sequence Quiz")]
+    private void FillFinnSequenceQuiz()
+    {
+#if UNITY_EDITOR
+        UnityEditor.Undo.RecordObject(this, "Fill Finn Sequence Quiz");
+#endif
+        string[] transcripts =
+        {
+            "Finn was swimming happily in the sea.",
+            "Brutus chased Finn.",
+            "Finn hid behind a rock.",
+            "Brutus, the big fish, was looking for food.",
+            "Finn and his friends formed a giant fish."
+        };
+
+        if (lessonQuizzes.Count == 0) lessonQuizzes.Add(new LessonQuiz());
+        LessonQuiz quiz = lessonQuizzes[0];
+        if (quiz.sequenceQuestions.Count == 0) quiz.sequenceQuestions.Add(new SequenceQuestion());
+        SequenceQuestion question = quiz.sequenceQuestions[0];
+
+        question.questionTranscript = "Arrange the events in the order they happened in the story Finn and the Big Fish.";
+        question.correctOrder = "14235";   // the learner types #14235
+
+        while (question.events.Count < transcripts.Length) question.events.Add(new SequenceEvent());
+        while (question.events.Count > transcripts.Length) question.events.RemoveAt(question.events.Count - 1);
+
+        for (int i = 0; i < transcripts.Length; i++)
+        {
+            if (question.events[i] == null) question.events[i] = new SequenceEvent();
+            question.events[i].eventTranscript = transcripts[i];
+        }
+
+        OnValidate();
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);
+#endif
     }
 
     // -------------------------------------------------------------------------
@@ -357,6 +504,7 @@ public class QuizController19 : MonoBehaviour
         currentLessonIndex = lessonIndex;
         currentQuestionIndex = 0;
         currentMistakeCount = 0;
+        sequenceInstructionPlayed = false;
 
         if (logDebug)
             Debug.Log($"[Quiz] Starting questions for lesson {lessonIndex}");
@@ -424,7 +572,7 @@ public class QuizController19 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Question lookup (Multiple Choice -> True/False -> Typed Answer)
+    // Question lookup (Multiple Choice -> True/False -> Typed Answer -> Sequence)
     // -------------------------------------------------------------------------
 
     private LessonQuiz GetLessonQuiz(int lessonIndex)
@@ -439,7 +587,8 @@ public class QuizController19 : MonoBehaviour
         if (quiz == null) return 0;
         return (quiz.questions?.Count ?? 0)
              + (quiz.trueFalseQuestions?.Count ?? 0)
-             + (quiz.typedQuestions?.Count ?? 0);
+             + (quiz.typedQuestions?.Count ?? 0)
+             + (quiz.sequenceQuestions?.Count ?? 0);
     }
 
     private ActiveQuestionData GetActiveQuestionData(LessonQuiz quiz, int index)
@@ -472,6 +621,24 @@ public class QuizController19 : MonoBehaviour
                 soundEffectAudio = tf.soundEffectAudio,
                 successAudio = tf.successAudio,
                 supportAudio = tf.supportAudio
+            };
+        }
+
+        int typedCount = quiz.typedQuestions?.Count ?? 0;
+
+        if (index >= mcCount + tfCount + typedCount)
+        {
+            SequenceQuestion sq = quiz.sequenceQuestions[index - mcCount - tfCount - typedCount];
+            return new ActiveQuestionData
+            {
+                kind = QuestionKind.Sequence,
+                questionTranscript = sq.questionTranscript,
+                questionAudio = sq.questionAudio,
+                soundEffectAudio = sq.soundEffectAudio,
+                successAudio = sq.successAudio,
+                supportAudio = sq.supportAudio,
+                events = sq.events ?? new List<SequenceEvent>(),
+                correctOrder = (sq.correctOrder ?? string.Empty).Trim()
             };
         }
 
@@ -513,8 +680,26 @@ public class QuizController19 : MonoBehaviour
         ClearTypedAnswer();
         CancelRepeatTaps();
 
+        // Sequence Quiz: the instructions must finish before the first sequence
+        // question is presented. All input is ignored while they play.
+        if (data.kind == QuestionKind.Sequence && !sequenceInstructionPlayed)
+        {
+            state = QuizState.SequenceInstructions;
+
+            if (sequenceInstructionAudio != null)
+            {
+                yield return lessonController.PlayVoice(sequenceInstructionAudio);
+                yield return new WaitForSeconds(lessonController.DelayAfterVoice);
+            }
+
+            sequenceInstructionPlayed = true;
+        }
+
         // The learner may start answering while the question is still playing.
-        state = data.kind == QuestionKind.Typed ? QuizState.AwaitingTypedAnswer : QuizState.AwaitingAnswer;
+        // Sequence answers are typed, so they share the typed-answer states.
+        state = data.kind == QuestionKind.Typed || data.kind == QuestionKind.Sequence
+            ? QuizState.AwaitingTypedAnswer
+            : QuizState.AwaitingAnswer;
 
         if (data.soundEffectAudio != null)
         {
@@ -534,6 +719,12 @@ public class QuizController19 : MonoBehaviour
                 yield return new WaitForSeconds(lessonController.DelayAfterVoice);
                 yield return lessonController.PlayVoice(typingInstructionAudio);
             }
+        }
+
+        if (data.kind == QuestionKind.Sequence && readEventsAfterQuestion)
+        {
+            yield return new WaitForSeconds(lessonController.DelayAfterVoice);
+            yield return ReadSequenceEvents();
         }
     }
 
@@ -556,14 +747,16 @@ public class QuizController19 : MonoBehaviour
                 break;
 
             case QuizState.AwaitingTypedAnswer:
-                HandleTypingChord(pattern);
+                if (IsSequenceQuestion()) HandleSequenceChord(pattern);
+                else HandleTypingChord(pattern);
                 break;
 
             case QuizState.AwaitingSubmitConfirmation:
                 // The learner typed another letter instead of answering the question:
                 // treat it as "keep typing" and add the letter.
                 state = QuizState.AwaitingTypedAnswer;
-                HandleTypingChord(pattern);
+                if (IsSequenceQuestion()) HandleSequenceChord(pattern);
+                else HandleTypingChord(pattern);
                 break;
         }
     }
@@ -697,6 +890,167 @@ public class QuizController19 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
+    // Sequence Quiz
+    // -------------------------------------------------------------------------
+
+    private bool IsSequenceQuestion()
+    {
+        LessonQuiz quiz = GetLessonQuiz(currentLessonIndex);
+        if (quiz == null) return false;
+
+        int firstSequenceIndex = GetTotalQuestionCount(quiz) - (quiz.sequenceQuestions?.Count ?? 0);
+        return currentQuestionIndex >= firstSequenceIndex
+            && currentQuestionIndex < GetTotalQuestionCount(quiz);
+    }
+
+    private ActiveQuestionData GetCurrentQuestionData()
+    {
+        return GetActiveQuestionData(GetLessonQuiz(currentLessonIndex), currentQuestionIndex);
+    }
+
+    /// <summary>Number sign turns number input on; after it, a-i become 1-9 (j = 0).
+    /// Number input stays on for the whole sequence. Typing the sign again is harmless,
+    /// so both "#abc" and "#a #b #c" work. Rejected input is never added to the answer.</summary>
+    private void HandleSequenceChord(string pattern)
+    {
+        if (pattern == numberSignChord)
+        {
+            numberMode = true;
+            PlayCue(numberSignAudio);
+            return;
+        }
+
+        if (!BrailleLetters.TryGetValue(pattern, out char letter) || letter > 'j')
+        {
+            PlayCue(invalidNumberAudio);
+            return;
+        }
+
+        if (!numberMode)
+        {
+            PlayCue(needNumberSignAudio);
+            return;
+        }
+
+        char digit = letter == 'j' ? '0' : (char)('1' + (letter - 'a'));
+        int eventCount = GetCurrentQuestionData().events.Count;
+        int number = digit - '0';
+
+        if (number < 1 || number > eventCount)
+        {
+            PlayCue(invalidNumberAudio);
+            return;
+        }
+
+        // This also stops the answer from growing past the number of events.
+        if (typedAnswer.ToString().IndexOf(digit) >= 0)
+        {
+            PlayCue(repeatedNumberAudio);
+            return;
+        }
+
+        typedAnswer.Append(digit);
+
+        if (logDebug)
+            Debug.Log($"[Sequence] \"{typedAnswer}\"");
+
+        if (speakLetterOnType)
+            PlayCue(GetNumberAudio(number));
+    }
+
+    /// <summary>True only if every event number 1..eventCount appears exactly once, with nothing else.</summary>
+    private static bool IsCompleteSequence(string answer, int eventCount)
+    {
+        if (eventCount < 2 || eventCount > 9) return false;
+        if (answer == null || answer.Length != eventCount) return false;
+
+        for (int n = 1; n <= eventCount; n++)
+        {
+            if (answer.IndexOf((char)('0' + n)) < 0) return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>R: the current question followed by its jumbled events.</summary>
+    private IEnumerator RepeatSequenceQuestion()
+    {
+        yield return RepeatCurrentQuestion();
+        yield return new WaitForSeconds(lessonController.DelayAfterVoice);
+        yield return ReadSequenceEvents();
+    }
+
+    /// <summary>Reads the current question's events in displayed order, with their numbers.</summary>
+    private IEnumerator ReadSequenceEvents()
+    {
+        if (!IsSequenceQuestion()) yield break;
+
+        List<SequenceEvent> events = GetCurrentQuestionData().events;
+
+        for (int i = 0; i < events.Count; i++)
+        {
+            if (logDebug)
+                Debug.Log($"[Sequence] Event {i + 1}: {events[i].eventTranscript}");
+
+            if (eventWordAudio != null)
+            {
+                yield return lessonController.PlayVoice(eventWordAudio);
+
+                AudioClip numberClip = GetNumberAudio(i + 1);
+                if (numberClip != null)
+                    yield return lessonController.PlayVoice(numberClip);
+            }
+
+            if (events[i].eventAudio != null)
+                yield return lessonController.PlayVoice(events[i].eventAudio, events[i].eventTranscript);
+
+            yield return new WaitForSeconds(eventReadDelay);
+        }
+    }
+
+    private void PlayCue(AudioClip clip)
+    {
+        if (clip != null)
+            RunFlow(PlayClipOnly(clip));
+    }
+
+    private bool IsStoryPromptEnabled()
+    {
+        return enableRepeatStoryPrompt && (sequenceUsesStoryPrompt || !IsSequenceQuestion());
+    }
+
+    private void ValidateSequenceQuestions()
+    {
+        bool any = false;
+
+        for (int l = 0; l < lessonQuizzes.Count; l++)
+        {
+            List<SequenceQuestion> list = lessonQuizzes[l]?.sequenceQuestions;
+            if (list == null) continue;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                any = true;
+                SequenceQuestion q = list[i];
+                string where = $"[QuizController19] Lesson {l}, sequence question {i + 1}";
+                int count = q.events?.Count ?? 0;
+
+                if (!IsCompleteSequence((q.correctOrder ?? string.Empty).Trim(), count))
+                    Debug.LogError($"{where}: needs 2-9 events, and 'correctOrder' must use each number 1-{count} exactly once.");
+
+                if (q.events != null && q.events.Exists(e => e == null || e.eventAudio == null))
+                    Debug.LogWarning($"{where}: an event has no audio clip.");
+            }
+        }
+
+        if (any && sequenceInstructionAudio == null)
+            Debug.LogWarning("[QuizController19] sequenceInstructionAudio is not assigned.");
+
+        if (any && (numberAudios == null || numberAudios.Count < 10))
+            Debug.LogWarning("[QuizController19] numberAudios needs clips for 1-9 for the Sequence Quiz.");
+    }
+
+    // -------------------------------------------------------------------------
     // Input: Space key (BrailleMapping.OnSpace) -> adds a space immediately
     // -------------------------------------------------------------------------
 
@@ -704,6 +1058,14 @@ public class QuizController19 : MonoBehaviour
     private void HandleSpace()
     {
         if (returningToMenu) return;
+
+        // Sequences are continuous digits: never add a space.
+        if ((state == QuizState.AwaitingTypedAnswer || state == QuizState.AwaitingSubmitConfirmation)
+            && IsSequenceQuestion())
+        {
+            if (state == QuizState.AwaitingTypedAnswer) PlayCue(noSpaceAudio);
+            return;
+        }
 
         // Space while the submit question is open = keep typing.
         if (state == QuizState.AwaitingSubmitConfirmation)
@@ -742,6 +1104,7 @@ public class QuizController19 : MonoBehaviour
     {
         typedAnswer.Length = 0;
         pendingCapital = false;
+        numberMode = false;
     }
 
     // -------------------------------------------------------------------------
@@ -779,6 +1142,14 @@ public class QuizController19 : MonoBehaviour
         {
             // Nothing to submit: tell the learner, stay in typing mode.
             RunFlow(PlayClipOnly(emptyAnswerAudio));
+            return;
+        }
+
+        // An incomplete or badly formed sequence cannot be submitted (and is not a mistake).
+        if (IsSequenceQuestion()
+            && !IsCompleteSequence(typedAnswer.ToString(), GetCurrentQuestionData().events.Count))
+        {
+            PlayCue(incompleteSequenceAudio);
             return;
         }
 
@@ -856,7 +1227,23 @@ public class QuizController19 : MonoBehaviour
         if (quiz == null) return;
 
         ActiveQuestionData data = GetActiveQuestionData(quiz, currentQuestionIndex);
-        bool isCorrect = IsTypedAnswerCorrect(typed, data.acceptedAnswers);
+        bool isCorrect;
+
+        if (data.kind == QuestionKind.Sequence)
+        {
+            if (!IsCompleteSequence(typed, data.events.Count))
+            {
+                state = QuizState.AwaitingTypedAnswer;
+                PlayCue(incompleteSequenceAudio);
+                return;
+            }
+
+            isCorrect = typed == data.correctOrder;
+        }
+        else
+        {
+            isCorrect = IsTypedAnswerCorrect(typed, data.acceptedAnswers);
+        }
 
         if (logDebug)
             Debug.Log($"[Typed] Submitted \"{typed}\" -> {(isCorrect ? "correct" : "wrong")}");
@@ -966,7 +1353,7 @@ public class QuizController19 : MonoBehaviour
         }
 
         // Lesson without a story: skip the prompt and ask the same question again.
-        if (!enableRepeatStoryPrompt)
+        if (!IsStoryPromptEnabled())
         {
             RunFlow(AskQuestion(questionIndex));
             yield break;
@@ -999,11 +1386,25 @@ public class QuizController19 : MonoBehaviour
                 return;
 
             case QuizState.AwaitingTypedAnswer:
+                // Sequence Quiz: every press repeats the question and the jumbled events.
+                if (IsSequenceQuestion())
+                {
+                    RunFlow(RepeatSequenceQuestion());
+                    return;
+                }
+
                 // 1 press = repeat the question, 2 presses = read the typed answer.
                 RegisterRepeatTap();
                 return;
 
             case QuizState.AwaitingSubmitConfirmation:
+                // Sequence Quiz: R repeats the question and events. The submit question stays open.
+                if (IsSequenceQuestion())
+                {
+                    RunFlow(RepeatSequenceQuestion());
+                    return;
+                }
+
                 // R while the submit question is open: hear the answer + question again.
                 RunFlow(AskSubmitConfirmation());
                 return;
@@ -1016,7 +1417,7 @@ public class QuizController19 : MonoBehaviour
             case QuizState.WrongFeedback:
             case QuizState.AwaitingRepeatConfirmation:
                 // No story in this lesson: nothing to replay.
-                if (!enableRepeatStoryPrompt) return;
+                if (!IsStoryPromptEnabled()) return;
 
                 // After a wrong answer: replay the story only. Question index, score, and mistake count are untouched.
                 state = QuizState.AwaitingRepeatConfirmation;
@@ -1058,7 +1459,8 @@ public class QuizController19 : MonoBehaviour
 
     private void TryReplayTypingInstructions()
     {
-        if (typingInstructionAudio == null) return;
+        // The Sequence Quiz never replays instructions with R.
+        if (typingInstructionAudio == null || IsSequenceQuestion()) return;
 
         bool allowed =
             state == QuizState.AwaitingTypedAnswer ||
@@ -1156,6 +1558,10 @@ public class QuizController19 : MonoBehaviour
             else if (IsSupportedPunctuation(c))
             {
                 yield return lessonController.PlayVoice(GetPunctuationAudio(c));
+            }
+            else if (char.IsDigit(c))
+            {
+                yield return lessonController.PlayVoice(GetNumberAudio(c - '0'));
             }
             else
             {
@@ -1258,6 +1664,12 @@ public class QuizController19 : MonoBehaviour
             pendingCapital = false;
         else if (typedAnswer.Length > 0)
             typedAnswer.Length--;
+        else
+            numberMode = false;   // nothing typed: cancel an unused number sign
+
+        // Erasing the last digit also ends number input, so # is needed again.
+        if (typedAnswer.Length == 0)
+            numberMode = false;
 
         if (logDebug)
             Debug.Log($"[Typed] Erased -> \"{typedAnswer}\"");
