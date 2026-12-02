@@ -5,35 +5,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// LESSON / PRACTICE portion of the scene (audio-only — no visual UI).
+/// LESSON / PRACTICE portion of the scene (audio-only).
 ///
-/// Owns: intro pages -> welcome -> "let's learn" -> for each lesson:
-///       prompt audio -> story lines.
-///
-/// Hands off to QuizController10 once a lesson's story is done,
-/// and starts the next lesson when the quiz reports that lesson is complete.
-///
-/// Communication:
-///   Lesson -> Quiz : quizController.StartLessonQuiz(index)
-///                    quizController.BeginFinalResults()
-///                    quizController.PlayRepeatQuestionConfirmPrompt()
-///   Quiz -> Lesson : LessonQuizCompleted, StoryReplayRequested,
-///                    StoryReplayCancelled, RestartRequested (C# events)
+/// Flow:
+/// Intro pages -> Welcome -> Let's Learn -> Lessons -> Quizzes.
 ///
 /// Skip Lesson:
-///   Press Space twice quickly -> "Do you want to skip the lesson?"
-///     Next                 -> Yes, skip to the quiz
-///     Backspace / Back     -> No, continue the lesson
-///     Repeat               -> Replay the skip question
+///   Space twice quickly -> Skip confirmation
+///   Next               -> Confirm skip
+///   Backspace / Back   -> Cancel skip
+///   Repeat             -> Replay skip question
+///
+/// Skipping is available from the beginning of the scene,
+/// including intro pages, welcome audio, and Let's Learn audio.
 ///
 /// All scoring belongs to QuizController10.
 /// </summary>
 public class LessonController10 : MonoBehaviour
 {
     // -------------------------------------------------------------------------
-    // Data classes (Inspector-editable)
-    // Text fields are TRANSCRIPTS only: they are never displayed, just logged
-    // when Log Debug is on. The AudioClip is what the player actually hears.
+    // Data Classes
     // -------------------------------------------------------------------------
 
     [Serializable]
@@ -67,7 +58,7 @@ public class LessonController10 : MonoBehaviour
         public AudioClip introAudio;
         public AudioClip instructionAudio;
 
-        [Header("1. Story Section (4 lines)")]
+        [Header("1. Story Section")]
         public List<StoryLine> storyLines = new List<StoryLine>();
     }
 
@@ -85,11 +76,13 @@ public class LessonController10 : MonoBehaviour
     public AudioClip welcomeAudio;
     public AudioClip letsLearnAudio;
 
-    [Header("Intro Lesson (plays BEFORE the Welcome Message)")]
-    public List<IntroLessonPage> introLessonPages = new List<IntroLessonPage>();
+    [Header("Intro Lesson")]
+    public List<IntroLessonPage> introLessonPages =
+        new List<IntroLessonPage>();
+
     public float delayBetweenIntroPages = 0.5f;
 
-    [Header("Scene Transcripts (never displayed — debug log only)")]
+    [Header("Scene Transcripts (debug log only)")]
 
     [TextArea(2, 5)]
     public string welcomeMessage = "Welcome to Braille Sounds Around!";
@@ -113,7 +106,6 @@ public class LessonController10 : MonoBehaviour
 
     [Header("Skip Lesson (press Space twice)")]
 
-    [Tooltip("Enable or disable the double-Space skip shortcut.")]
     public bool enableDoubleSpaceSkip = true;
 
     [Tooltip("Maximum seconds between two Space presses.")]
@@ -123,7 +115,6 @@ public class LessonController10 : MonoBehaviour
     public string skipPromptMessage =
         "Do you want to skip the lesson? Press next to skip, or press back to continue the lesson.";
 
-    [Tooltip("Recorded audio asking whether the learner wants to skip.")]
     public AudioClip skipPromptAudio;
 
     [TextArea(2, 4)]
@@ -153,18 +144,25 @@ public class LessonController10 : MonoBehaviour
 
     private int currentLessonIndex = -1;
 
-    // True while the lesson portion is active.
+    // True while the actual lesson is playing.
     private bool lessonPhaseActive = false;
+
+    // True from the beginning of the scene until the quiz handoff.
+    // This allows skipping during intro pages and welcome audio.
+    private bool sceneLessonFlowActive = false;
 
     private Coroutine flowRoutine;
 
-    // Skip lesson state.
+    // Skip state.
     private float lastSpaceTime = -10f;
 
     private bool awaitingSkipConfirmation = false;
 
-    // Prevents the same input that opened the question from answering it.
+    // Prevents the input that opened the question from answering it.
     private int skipPromptFrame = -1;
+
+    // Prevents another skip request while a confirmed skip is transitioning.
+    private bool skipTransitioning = false;
 
     // -------------------------------------------------------------------------
     // Unity Events
@@ -180,8 +178,6 @@ public class LessonController10 : MonoBehaviour
     {
         BrailleMapping.OnRepeat += HandleRepeat;
         BrailleMapping.OnYesOrNext += HandleNext;
-
-        // Backspace and Back both mean NO during skip confirmation.
         BrailleMapping.OnDeleteOrNo += HandleNo;
         BrailleMapping.OnBack += HandleNo;
 
@@ -198,7 +194,6 @@ public class LessonController10 : MonoBehaviour
     {
         BrailleMapping.OnRepeat -= HandleRepeat;
         BrailleMapping.OnYesOrNext -= HandleNext;
-
         BrailleMapping.OnDeleteOrNo -= HandleNo;
         BrailleMapping.OnBack -= HandleNo;
 
@@ -218,7 +213,17 @@ public class LessonController10 : MonoBehaviour
         if (quizController == null)
         {
             Debug.LogError(
-                "[LessonController10] No QuizController10 assigned - the lesson cannot hand off to the quiz."
+                "[LessonController10] No QuizController10 assigned."
+            );
+
+            return;
+        }
+
+        if (lessons == null || lessons.Count == 0)
+        {
+            Debug.LogError(
+                "[LessonController10] No lessons assigned. " +
+                "Please add at least one lesson in the Inspector."
             );
 
             return;
@@ -228,13 +233,17 @@ public class LessonController10 : MonoBehaviour
         {
             Debug.LogWarning(
                 $"[LessonController10] Lesson count ({lessons.Count}) does not match " +
-                $"QuizController10 lesson quiz count ({quizController.LessonQuizCount}). " +
-                "Quizzes are matched to lessons by list index."
+                $"QuizController10 lesson quiz count ({quizController.LessonQuizCount})."
             );
         }
 
         if (logDebug)
             Debug.Log("[LessonController10] Scene started.");
+
+        // IMPORTANT:
+        // Enable the skip shortcut immediately, even before the first
+        // intro page or welcome audio begins.
+        sceneLessonFlowActive = true;
 
         RunFlow(BeginSceneFlow());
     }
@@ -248,14 +257,12 @@ public class LessonController10 : MonoBehaviour
         if (!enableDoubleSpaceSkip)
             return;
 
-        if (!lessonPhaseActive)
+        // Use sceneLessonFlowActive instead of lessonPhaseActive.
+        // This allows Space twice during the intro and welcome audio.
+        if (!sceneLessonFlowActive)
             return;
 
-        if (awaitingSkipConfirmation)
-            return;
-
-        // Ignore Space while the final lesson results are being handled.
-        if (currentLessonIndex < 0 || currentLessonIndex >= lessons.Count)
+        if (awaitingSkipConfirmation || skipTransitioning)
             return;
 
         if (!Input.GetKeyDown(KeyCode.Space))
@@ -276,37 +283,39 @@ public class LessonController10 : MonoBehaviour
     }
 
     /// <summary>
-    /// Opens the skip confirmation question after two Space presses.
+    /// Opens the skip confirmation after two Space presses.
+    /// Works during intro pages, welcome audio, and lessons.
     /// </summary>
     private void RequestSkipConfirmation()
     {
-        if (!lessonPhaseActive || awaitingSkipConfirmation)
+        if (!sceneLessonFlowActive)
             return;
 
-        if (currentLessonIndex < 0 || currentLessonIndex >= lessons.Count)
+        if (awaitingSkipConfirmation || skipTransitioning)
             return;
 
         awaitingSkipConfirmation = true;
 
-        // Remember the frame so the same input cannot answer the question.
         skipPromptFrame = Time.frameCount;
 
         if (logDebug)
         {
+            string location = currentLessonIndex < 0
+                ? "scene introduction"
+                : $"lesson {currentLessonIndex + 1}";
+
             Debug.Log(
-                "[LessonController10] Space x2 - asking whether to skip the lesson."
+                $"[LessonController10] Space x2 detected during {location}. " +
+                "Opening skip confirmation."
             );
         }
 
-        // Interrupt the current lesson audio and coroutine.
+        // Interrupt the current audio and coroutine.
         StopVoice();
+
         RunFlow(AskSkipRoutine());
     }
 
-    /// <summary>
-    /// Plays the skip confirmation question.
-    /// The learner can answer while the audio is playing.
-    /// </summary>
     private IEnumerator AskSkipRoutine()
     {
         yield return PlayVoice(skipPromptMessage, skipPromptAudio);
@@ -322,6 +331,7 @@ public class LessonController10 : MonoBehaviour
             return;
 
         awaitingSkipConfirmation = false;
+        skipTransitioning = true;
 
         if (logDebug)
             Debug.Log("[LessonController10] Skip confirmed.");
@@ -343,12 +353,38 @@ public class LessonController10 : MonoBehaviour
 
         yield return new WaitForSeconds(delayAfterVoice);
 
+        // If the learner skips during the introduction,
+        // begin with the first lesson's quiz.
+        int targetLessonIndex = currentLessonIndex < 0
+            ? 0
+            : currentLessonIndex;
+
+        if (targetLessonIndex >= lessons.Count)
+        {
+            Debug.LogError(
+                "[LessonController10] Invalid lesson index when confirming skip."
+            );
+
+            skipTransitioning = false;
+            yield break;
+        }
+
         if (logDebug)
-            Debug.Log("[LessonController10] Lesson skipped - going to the quiz.");
+        {
+            Debug.Log(
+                $"[LessonController10] Skipping to quiz for lesson " +
+                $"{targetLessonIndex + 1}."
+            );
+        }
+
+        currentLessonIndex = targetLessonIndex;
 
         lessonPhaseActive = false;
+        sceneLessonFlowActive = false;
+        awaitingSkipConfirmation = false;
+        skipTransitioning = false;
 
-        // Start the quiz belonging to the current lesson.
+        // Start the quiz belonging to the selected lesson.
         quizController.StartLessonQuiz(currentLessonIndex);
     }
 
@@ -364,7 +400,12 @@ public class LessonController10 : MonoBehaviour
         awaitingSkipConfirmation = false;
 
         if (logDebug)
-            Debug.Log("[LessonController10] Skip cancelled - continuing the lesson.");
+        {
+            Debug.Log(
+                "[LessonController10] Skip cancelled. " +
+                "Continuing the interrupted flow."
+            );
+        }
 
         RunFlow(CancelSkipRoutine());
     }
@@ -383,8 +424,26 @@ public class LessonController10 : MonoBehaviour
             yield return new WaitForSeconds(delayAfterVoice);
         }
 
-        // Resume the current lesson from its beginning.
-        // This ensures the learner does not miss any interrupted audio.
+        // If the learner cancelled during the scene introduction,
+        // restart the introduction from the beginning.
+        if (currentLessonIndex < 0)
+        {
+            if (logDebug)
+            {
+                Debug.Log(
+                    "[LessonController10] Restarting scene introduction."
+                );
+            }
+
+            sceneLessonFlowActive = true;
+            lessonPhaseActive = false;
+
+            yield return BeginSceneFlow();
+
+            yield break;
+        }
+
+        // Otherwise, restart the current lesson from the beginning.
         if (currentLessonIndex >= 0 &&
             currentLessonIndex < lessons.Count)
         {
@@ -400,12 +459,9 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Coroutine Helpers
+    // COROUTINE HELPERS
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Stops the current flow coroutine and any audio it was playing.
-    /// </summary>
     private void StopFlow()
     {
         if (flowRoutine != null)
@@ -417,9 +473,6 @@ public class LessonController10 : MonoBehaviour
         StopVoice();
     }
 
-    /// <summary>
-    /// Replaces whatever flow is running with a new one.
-    /// </summary>
     private void RunFlow(IEnumerator routine)
     {
         StopFlow();
@@ -433,33 +486,34 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Scene Flow
+    // SCENE FLOW
     // -------------------------------------------------------------------------
 
     private IEnumerator BeginSceneFlow()
     {
+        sceneLessonFlowActive = true;
         lessonPhaseActive = false;
+        skipTransitioning = false;
 
-        // Intro Lesson — plays first, before the Welcome Message.
+        // Intro pages.
         yield return PlayIntroLessonPages();
 
         yield return new WaitForSeconds(delayAfterVoice);
 
+        // Welcome message.
         yield return PlayVoice(welcomeMessage, welcomeAudio);
 
         yield return new WaitForSeconds(delayAfterVoice);
 
+        // Let's Learn message.
         yield return PlayVoice(letsLearnMessage, letsLearnAudio);
 
         yield return new WaitForSeconds(delayAfterVoice);
 
+        // Begin the first lesson.
         StartLesson(0);
     }
 
-    /// <summary>
-    /// Plays each intro page one at a time.
-    /// Empty page slots are skipped.
-    /// </summary>
     private IEnumerator PlayIntroLessonPages()
     {
         if (introLessonPages == null)
@@ -481,18 +535,20 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Start Lesson
+    // START LESSON
     // -------------------------------------------------------------------------
 
     private void StartLesson(int index)
     {
         awaitingSkipConfirmation = false;
+        skipTransitioning = false;
         lastSpaceTime = -10f;
 
         if (index < 0 || index >= lessons.Count)
         {
-            // All lessons done -> the quiz controller announces the results.
+            // All lessons completed.
             lessonPhaseActive = false;
+            sceneLessonFlowActive = false;
 
             StopFlow();
 
@@ -502,7 +558,9 @@ public class LessonController10 : MonoBehaviour
         }
 
         currentLessonIndex = index;
+
         lessonPhaseActive = true;
+        sceneLessonFlowActive = true;
 
         if (logDebug)
         {
@@ -516,34 +574,28 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Lesson Sequence
-    //
-    // 1. Prompt Message (intro + instruction audio)
-    // 2. Story Section — one line + audio at a time
-    // 3. Hand off to QuizController10
+    // LESSON SEQUENCE
     // -------------------------------------------------------------------------
 
     private IEnumerator PlayLessonFromBeginning(BrailleLesson lesson)
     {
-        // Step 1: Prompt Message + audio.
+        // Step 1: Prompt.
         yield return PlayPrompt(lesson);
 
         yield return new WaitForSeconds(delayAfterVoice);
 
-        // Step 2: Story Section.
+        // Step 2: Story.
         yield return PlayStory(lesson);
 
         yield return new WaitForSeconds(delayAfterVoice);
 
-        // Step 3: Hand off to the quiz.
+        // Step 3: Hand off to quiz.
         lessonPhaseActive = false;
+        sceneLessonFlowActive = false;
 
         quizController.StartLessonQuiz(currentLessonIndex);
     }
 
-    /// <summary>
-    /// Prompt Message: intro audio followed by instruction audio.
-    /// </summary>
     private IEnumerator PlayPrompt(BrailleLesson lesson)
     {
         string transcript = !string.IsNullOrWhiteSpace(lesson.promptMessage)
@@ -557,10 +609,6 @@ public class LessonController10 : MonoBehaviour
         yield return PlayClip(lesson.instructionAudio);
     }
 
-    /// <summary>
-    /// Plays each story line one at a time and waits for its audio to finish.
-    /// Empty slots are skipped.
-    /// </summary>
     private IEnumerator PlayStory(BrailleLesson lesson)
     {
         if (lesson.storyLines == null)
@@ -582,25 +630,28 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Repeat Handling
+    // REPEAT HANDLING
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Repeat during skip confirmation replays the question.
-    /// Repeat during the lesson replays the current story.
-    /// </summary>
     private void HandleRepeat()
     {
-        // If the skip question is open, Repeat asks the question again.
+        // Repeat during skip confirmation replays the question.
         if (awaitingSkipConfirmation)
         {
             if (logDebug)
-                Debug.Log("[LessonController10] Repeating skip confirmation question.");
+            {
+                Debug.Log(
+                    "[LessonController10] Repeating skip confirmation question."
+                );
+            }
 
             RunFlow(AskSkipRoutine());
 
             return;
         }
+
+        if (skipTransitioning)
+            return;
 
         if (!lessonPhaseActive)
             return;
@@ -609,8 +660,7 @@ public class LessonController10 : MonoBehaviour
             currentLessonIndex >= lessons.Count)
             return;
 
-        // Repeat during the lesson replays the story,
-        // then continues to the quiz as before.
+        // Repeat during the lesson replays the story.
         RunFlow(
             ReplayStoryThenStartQuiz(lessons[currentLessonIndex])
         );
@@ -623,26 +673,27 @@ public class LessonController10 : MonoBehaviour
         yield return new WaitForSeconds(delayAfterVoice);
 
         lessonPhaseActive = false;
+        sceneLessonFlowActive = false;
 
         quizController.StartLessonQuiz(currentLessonIndex);
     }
 
     // -------------------------------------------------------------------------
-    // Input Handlers
+    // INPUT HANDLERS
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Next = YES when the skip confirmation question is open.
+    /// Next = YES during skip confirmation.
     /// </summary>
     private void HandleNext()
     {
-        if (!lessonPhaseActive)
+        if (!sceneLessonFlowActive)
             return;
 
         if (!awaitingSkipConfirmation)
             return;
 
-        // Prevent the same input that opened the question from confirming it.
+        // Prevent the same input frame from answering the question.
         if (Time.frameCount == skipPromptFrame)
             return;
 
@@ -650,17 +701,17 @@ public class LessonController10 : MonoBehaviour
     }
 
     /// <summary>
-    /// Backspace / Back = NO when the skip confirmation question is open.
+    /// Backspace / Back = NO during skip confirmation.
     /// </summary>
     private void HandleNo()
     {
-        if (!lessonPhaseActive)
+        if (!sceneLessonFlowActive)
             return;
 
         if (!awaitingSkipConfirmation)
             return;
 
-        // Prevent the same input that opened the question from cancelling it.
+        // Prevent the same input frame from cancelling the question.
         if (Time.frameCount == skipPromptFrame)
             return;
 
@@ -668,23 +719,14 @@ public class LessonController10 : MonoBehaviour
     }
 
     // -------------------------------------------------------------------------
-    // Quiz -> Lesson Event Handlers
+    // QUIZ -> LESSON EVENT HANDLERS
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Every question of a lesson was answered correctly.
-    /// Start the next lesson.
-    /// </summary>
     private void HandleLessonQuizCompleted(int lessonIndex)
     {
         StartLesson(lessonIndex + 1);
     }
 
-    /// <summary>
-    /// The player pressed Repeat during the quiz.
-    /// Replay the requested story, then ask the quiz to play its
-    /// "Press Next to continue" confirmation.
-    /// </summary>
     private void HandleStoryReplayRequested(int lessonIndex)
     {
         if (lessonIndex < 0 || lessonIndex >= lessons.Count)
@@ -705,30 +747,20 @@ public class LessonController10 : MonoBehaviour
         quizController.PlayRepeatQuestionConfirmPrompt();
     }
 
-    /// <summary>
-    /// The player pressed Next while the story replay was playing.
-    /// </summary>
     private void HandleStoryReplayCancelled()
     {
         StopFlow();
     }
 
-    /// <summary>
-    /// The player chose to restart the whole lesson sequence.
-    /// </summary>
     private void HandleQuizRestartRequested()
     {
         StartLesson(0);
     }
 
     // -------------------------------------------------------------------------
-    // Audio Helpers
+    // AUDIO HELPERS
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Plays a clip and waits for it to finish.
-    /// Skips silently if there is no clip.
-    /// </summary>
     private IEnumerator PlayClip(AudioClip clip)
     {
         if (clip == null || voiceAudioSource == null)
@@ -743,11 +775,6 @@ public class LessonController10 : MonoBehaviour
         yield return new WaitForSeconds(clip.length);
     }
 
-    /// <summary>
-    /// Plays a clip and waits for it to finish.
-    /// If no clip is assigned, waits noAudioDelay instead.
-    /// The transcript is only logged, never displayed.
-    /// </summary>
     private IEnumerator PlayVoice(string transcript, AudioClip clip)
     {
         LogTranscript(transcript);
