@@ -109,7 +109,7 @@ MonoBehaviour:
     lessonNumber: 14
     quizzes:
     - quizTitle: Rhymes Quiz
-      sceneName: Lession14
+      sceneName: Lesson13
       quizNumber: 1
   - lessonTitle: 'Lesson 15: Rimes (-it, -ip, -ig, -in, -ill)'
     titleClip: {fileID: 8300000, guid: a1c71229eb7116c46bce2fb846bf44f5, type: 3}
