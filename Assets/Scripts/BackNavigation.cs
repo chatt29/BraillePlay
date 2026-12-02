@@ -9,17 +9,19 @@ using UnityEngine.SceneManagement;
 ///
 ///   1. HOLD Back for 3 seconds (the controller's BACK button sends Backspace;
 ///      Escape also works on a keyboard).
-///   2. A recorded question plays:
-///        - LPLogOut                 (when you are leaving a "logout" scene, see LogoutFromScenes)
-///        - LPGoBackToPreviousPage   (everywhere else)
-///   3. Press ENTER = yes (go back), press BACK = no (stay).  Press R to hear the question again.
+///   2. A recorded question plays, depending on where the player is:
+///        - Main menu (QuitFromScenes)          -> LPQuitGame               "quit the game?"
+///        - GameMenu  (LogoutFromScenes)        -> LPLogOut                 "log out?"
+///        - A game / lesson scene (after GameMenu) -> LPStopLesson          "stop the lesson?"
+///        - Anywhere else                       -> LPGoBackToPreviousPage   "go back?"
+///   3. Press ENTER = yes, press BACK = no.  Press R to hear the question again.
 ///
 /// While the question is open, everything else is frozen: other audio is paused and
 /// BrailleMapping ignores the keys, so Enter/Back only answer the question.
 ///
-/// Setup: put this file anywhere in Assets (do NOT attach it to an object), and put the two
-/// audio files named LPLogOut and LPGoBackToPreviousPage directly in a folder called
-/// "Resources" (Assets/Resources). Scenes must be in File > Build Settings.
+/// Setup: put this file anywhere in Assets (do NOT attach it to an object), and put the audio
+/// files LPQuitGame, LPLogOut, LPStopLesson and LPGoBackToPreviousPage directly in a folder
+/// called "Resources" (Assets/Resources). Scenes must be in File > Build Settings.
 /// </summary>
 [DefaultExecutionOrder(-10000)]
 public class BackNavigation : MonoBehaviour
@@ -45,17 +47,25 @@ public class BackNavigation : MonoBehaviour
     /// <summary>How long (seconds) Back must be held before the question plays.</summary>
     public static float HoldSeconds = 3f;
 
-    /// <summary>false = go back right away after the hold, with no question.</summary>
+    /// <summary>
+    /// false = go back right away after the hold, with no question.
+    /// (The quit question is always asked, so the game can never close by accident.)
+    /// </summary>
     public static bool ConfirmBeforeGoingBack = true;
 
     /// <summary>Audio file names (without extension) inside a Resources folder.</summary>
     public static string GoBackClipName = "LPGoBackToPreviousPage";
     public static string LogoutClipName = "LPLogOut";
+    public static string QuitClipName = "LPQuitGame";
+    public static string StopLessonClipName = "LPStopLesson";
 
-    /// <summary>
-    /// If the CURRENT scene is in this list, going back means logging out, so the logout
-    /// question plays. Put the name of your logged-in home scene here.
-    /// </summary>
+    /// <summary>The scene where the player lands after logging in. Game scenes come after it.</summary>
+    public static string GameMenuSceneName = "GameMenu";
+
+    /// <summary>In these scenes, Back asks "quit the game?".</summary>
+    public static List<string> QuitFromScenes = new List<string> { "MainMenuNew" };
+
+    /// <summary>In these scenes, Back asks "log out?" and then goes to the previous scene.</summary>
     public static List<string> LogoutFromScenes = new List<string> { "GameMenu" };
 
     // -------------------------------------------------------------
@@ -73,19 +83,27 @@ public class BackNavigation : MonoBehaviour
 
     /// <summary>
     /// Optional: for pages that are panels inside one scene. Return true if your page handled
-    /// Back itself. Return false to go back a scene. Leave null to always go back a scene.
+    /// Back itself. Return false to use the normal behaviour. Leave null to always use it.
     /// </summary>
     public static Func<bool> PageBackHandler;
 
     /// <summary>Fires when the player confirmed LOG OUT (sign the user out here).</summary>
     public static event Action OnLogout;
 
-    /// <summary>Fires after Back loads a previous scene (argument = its build index).</summary>
+    /// <summary>Fires when the player confirmed STOP LESSON (save progress here), just before leaving.</summary>
+    public static event Action OnStopLesson;
+
+    /// <summary>Fires when the player confirmed QUIT, just before the game closes.</summary>
+    public static event Action OnQuitGame;
+
+    /// <summary>Fires after Back loads another scene (argument = its build index).</summary>
     public static event Action<int> OnWentBack;
 
     // -------------------------------------------------------------
     // INTERNALS
     // -------------------------------------------------------------
+
+    private enum PromptKind { GoBack, Logout, Quit, StopLesson }
 
     private const int MaxHistory = 32;
 
@@ -97,7 +115,7 @@ public class BackNavigation : MonoBehaviour
 
     private AudioSource promptSource;
     private AudioClip promptClip;
-    private bool promptIsLogout;
+    private PromptKind promptKind;
     private bool promptEnding;
     private bool savedListenerPause;
     private BrailleMapping brailleToRestore;
@@ -235,7 +253,7 @@ public class BackNavigation : MonoBehaviour
             Instance.DoRequestBack();
     }
 
-    /// <summary>Back immediately, with no question.</summary>
+    /// <summary>Back to the previous scene immediately, with no question.</summary>
     public static void GoBack()
     {
         if (Instance != null)
@@ -247,35 +265,124 @@ public class BackNavigation : MonoBehaviour
         if (PageBackHandler != null && PageBackHandler())
             return;
 
-        if (PeekPrevious() < 0)
+        PromptKind kind = ChooseKind();
+
+        // Nothing to go back to (quitting does not need a previous scene)
+        if (kind != PromptKind.Quit && PeekPrevious() < 0)
         {
             Debug.Log("[BackNavigation] No previous scene to go back to.");
             return;
         }
 
-        bool logout = LogoutFromScenes != null &&
-                      LogoutFromScenes.Contains(SceneManager.GetActiveScene().name);
-
-        if (!ConfirmBeforeGoingBack)
+        // Quitting always asks, even if ConfirmBeforeGoingBack is off
+        if (!ConfirmBeforeGoingBack && kind != PromptKind.Quit)
         {
-            if (logout) OnLogout?.Invoke();
-            DoBack();
+            Execute(kind);
             return;
         }
 
-        string clipName = logout ? LogoutClipName : GoBackClipName;
+        string clipName = ClipNameFor(kind);
         AudioClip clip = Resources.Load<AudioClip>(clipName);
 
         if (clip == null)
         {
-            Debug.LogWarning("[BackNavigation] Audio '" + clipName + "' not found. Put it directly in " +
-                             "Assets/Resources. Going back without asking.");
-            if (logout) OnLogout?.Invoke();
-            DoBack();
+            if (kind == PromptKind.Quit)
+            {
+                Debug.LogWarning("[BackNavigation] Audio '" + clipName + "' not found in Assets/Resources. " +
+                                 "Not quitting, because the player cannot be asked.");
+            }
+            else
+            {
+                Debug.LogWarning("[BackNavigation] Audio '" + clipName + "' not found in Assets/Resources. " +
+                                 "Going back without asking.");
+                Execute(kind);
+            }
             return;
         }
 
-        StartPrompt(logout, clip);
+        StartPrompt(kind, clip);
+    }
+
+    private PromptKind ChooseKind()
+    {
+        string current = SceneManager.GetActiveScene().name;
+
+        if (QuitFromScenes != null && QuitFromScenes.Contains(current))
+            return PromptKind.Quit;
+
+        if (LogoutFromScenes != null && LogoutFromScenes.Contains(current))
+            return PromptKind.Logout;
+
+        // A game / lesson scene = we got here through GameMenu
+        if (current != GameMenuSceneName && FindGameMenuInHistory() >= 0)
+            return PromptKind.StopLesson;
+
+        return PromptKind.GoBack;
+    }
+
+    private static string ClipNameFor(PromptKind kind)
+    {
+        switch (kind)
+        {
+            case PromptKind.Quit: return QuitClipName;
+            case PromptKind.Logout: return LogoutClipName;
+            case PromptKind.StopLesson: return StopLessonClipName;
+            default: return GoBackClipName;
+        }
+    }
+
+    // What happens when the player answers YES
+    private void Execute(PromptKind kind)
+    {
+        switch (kind)
+        {
+            case PromptKind.Quit:
+                OnQuitGame?.Invoke();
+                QuitApplication();
+                break;
+
+            case PromptKind.Logout:
+                OnLogout?.Invoke();
+                DoBack();
+                break;
+
+            case PromptKind.StopLesson:
+                OnStopLesson?.Invoke();
+                DoBackToGameMenu();
+                break;
+
+            default:
+                DoBack();
+                break;
+        }
+    }
+
+    private static void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    private static string SceneNameOf(int buildIndex)
+    {
+        if (buildIndex < 0) return "";
+
+        string path = SceneUtility.GetScenePathByBuildIndex(buildIndex);
+        return System.IO.Path.GetFileNameWithoutExtension(path);
+    }
+
+    // Position of the most recent GameMenu in the history, or -1
+    private int FindGameMenuInHistory()
+    {
+        for (int i = history.Count - 1; i >= 0; i--)
+        {
+            if (SceneNameOf(history[i]) == GameMenuSceneName)
+                return i;
+        }
+        return -1;
     }
 
     // Returns the previous scene's build index, or -1 if there is none.
@@ -311,15 +418,34 @@ public class BackNavigation : MonoBehaviour
         OnWentBack?.Invoke(previous);
     }
 
+    // Stop lesson: jump straight back to GameMenu, even if several game scenes were opened in a row
+    private void DoBackToGameMenu()
+    {
+        int position = FindGameMenuInHistory();
+
+        if (position < 0)
+        {
+            DoBack();
+            return;
+        }
+
+        int target = history[position];
+        history.RemoveRange(position, history.Count - position);
+
+        goingBack = true;
+        SceneManager.LoadScene(target);
+        OnWentBack?.Invoke(target);
+    }
+
     // -------------------------------------------------------------
     // THE SPOKEN QUESTION
     // -------------------------------------------------------------
 
-    private void StartPrompt(bool logout, AudioClip clip)
+    private void StartPrompt(PromptKind kind, AudioClip clip)
     {
         PromptActive = true;
         promptEnding = false;
-        promptIsLogout = logout;
+        promptKind = kind;
         promptClip = clip;
 
         // Freeze everything else: pause all other audio and stop BrailleMapping reading keys
@@ -379,10 +505,7 @@ public class BackNavigation : MonoBehaviour
         HoldProgress = 0f;
 
         if (confirmed)
-        {
-            if (promptIsLogout) OnLogout?.Invoke();
-            DoBack();
-        }
+            Execute(promptKind);
 
         StartCoroutine(RestoreAfterFrame());
     }
