@@ -88,7 +88,7 @@ MonoBehaviour:
     lessonNumber: 11
     quizzes:
     - quizTitle: 'Lesson 11: Rime Quiz'
-      sceneName: RimesAmAnAtManager
+      sceneName: RimesAmAnAt
       quizNumber: 1
   - lessonTitle: 'Lesson 12:  Rimes (-ag, -ap, -ad)'
     titleClip: {fileID: 8300000, guid: 9557114079ce8b844bd7cbfebae5d027, type: 3}
