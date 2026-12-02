@@ -1014,7 +1014,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: be5e51a110f2768489db678f3dc889f1, type: 3}
+  m_Resource: {fileID: 8300000, guid: 9d4da18aae31317458766cb99a7d8824, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -1112,12 +1112,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4567413ce2987a64b9c79dbfd726b204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrailleMapping
-  dot1Key: 106
-  dot2Key: 107
-  dot3Key: 108
-  dot4Key: 102
-  dot5Key: 100
-  dot6Key: 115
+  dot1Key: 102
+  dot2Key: 100
+  dot3Key: 115
+  dot4Key: 106
+  dot5Key: 107
+  dot6Key: 108
   upKey: 273
   downKey: 274
   leftKey: 276
@@ -1440,7 +1440,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cd91acb42ed91d94db754901efb9b0df, type: 3}
   m_Name: 
@@ -1473,15 +1473,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9591642784aede446812d5abd2d5eec6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LessonControllerWithBack
-  quizController: {fileID: 0}
-  voiceAudioSource: {fileID: 0}
-  welcomeAudio: {fileID: 0}
+  quizController: {fileID: 1586095492}
+  voiceAudioSource: {fileID: 1586095478}
+  welcomeAudio: {fileID: 8300000, guid: 906a83afd71df25469f874ae04b47dc1, type: 3}
   letsLearnAudio: {fileID: 0}
-  repeatLessonAudio: {fileID: 0}
-  stopLessonPromptAudio: {fileID: 0}
+  repeatLessonAudio: {fileID: 8300000, guid: e824b7e0329c1c04d94f3ff6c1637e1e, type: 3}
   mainMenuSceneName: GameMenu
   backKey: 8
   stopLessonConfirmPanel: {fileID: 0}
+  stopLessonPromptAudio: {fileID: 0}
+  stayLessonAudio: {fileID: 0}
   stopLessonPromptMessage: Do you want to stop the lesson? Press Enter for yes to
     go back to game menu, or Escape for no to stay on lesson.
   stayOnLessonMessage: Staying on lesson.
@@ -1491,7 +1492,10 @@ MonoBehaviour:
   onLongPress:
     m_PersistentCalls:
       m_Calls: []
-  lessonPages: []
+  lessonPages:
+  - title: 
+    lessonText: 
+    lessonAudio: {fileID: 8300000, guid: 58eba76879427134099b76579c3b3079, type: 3}
   delayAfterVoice: 0.35
   noAudioFallbackDelay: 2
   logDebug: 1

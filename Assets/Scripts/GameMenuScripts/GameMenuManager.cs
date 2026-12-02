@@ -25,6 +25,9 @@ namespace BraillePlay.GameMenu
     /// </summary>
     public class GameMenuManager : MonoBehaviour
     {
+        private const string LastLessonNumberPrefKey = "BraillePlay_LastLessonNumber";
+        private const string LastSceneNamePrefKey = "BraillePlay_LastSceneName";
+
         [Header("Data")]
         [SerializeField] private GuideDatabase guideDatabase;
         [SerializeField] private LessonDatabase lessonDatabase;
@@ -36,6 +39,12 @@ namespace BraillePlay.GameMenu
         [SerializeField] private LessonPopupManager lessonPopup;
         [SerializeField] private GameObject logoutConfirmPanel;
         [SerializeField] private SceneLoader sceneLoader;
+
+        [Header("Voice Audio (Logout Prompt)")]
+        [SerializeField] private AudioSource voiceAudioSource;
+        [SerializeField] private AudioClip logoutPromptClip;
+        [SerializeField] private AudioClip logoutCancelledClip;
+        [SerializeField] private bool fallbackToTtsIfNoClip = true;
 
         [Header("Startup & Logout")]
         [SerializeField] private bool announceWelcomeOnStart = true;
@@ -63,6 +72,7 @@ namespace BraillePlay.GameMenu
         {
             if (navigator == null) navigator = GetComponent<GameMenuNavigator>();
             if (accessibility == null) accessibility = GetComponent<GameMenuAccessibility>();
+            if (voiceAudioSource == null) voiceAudioSource = GetComponent<AudioSource>();
         }
 
         private void OnEnable()
@@ -129,6 +139,35 @@ namespace BraillePlay.GameMenu
             }
         }
 
+        private bool ConsumeReturnTarget(out string returnSceneName, out int returnLessonNumber)
+        {
+            returnSceneName = string.Empty;
+            returnLessonNumber = -1;
+
+            if (PlayerPrefs.HasKey(LastSceneNamePrefKey))
+            {
+                returnSceneName = PlayerPrefs.GetString(LastSceneNamePrefKey, string.Empty);
+                PlayerPrefs.DeleteKey(LastSceneNamePrefKey);
+            }
+
+            if (MenuReturn.Consume(out int finishedLessonNumber) && finishedLessonNumber > 0)
+            {
+                PlayerPrefs.DeleteKey(LastLessonNumberPrefKey);
+                returnLessonNumber = finishedLessonNumber;
+            }
+            else if (PlayerPrefs.HasKey(LastLessonNumberPrefKey))
+            {
+                int savedLessonNumber = PlayerPrefs.GetInt(LastLessonNumberPrefKey, -1);
+                PlayerPrefs.DeleteKey(LastLessonNumberPrefKey);
+                if (savedLessonNumber > 0)
+                {
+                    returnLessonNumber = savedLessonNumber;
+                }
+            }
+
+            return !string.IsNullOrWhiteSpace(returnSceneName) || returnLessonNumber > 0;
+        }
+
         private void BeginMenu()
         {
             if (ProgressManager.Instance != null)
@@ -138,12 +177,14 @@ namespace BraillePlay.GameMenu
 
             ApplyReturnFromQuizIfAny();
 
-            bool returningFromLesson = MenuReturn.Consume(out int finishedLessonNumber);
+            bool returningFromLesson = ConsumeReturnTarget(out string returnSceneName, out int returnLessonNumber);
             int guideCount = guideDatabase != null ? guideDatabase.Count : 0;
             int lessonCount = lessonDatabase != null ? lessonDatabase.Count : 0;
 
             guideIndex = 0;
-            lessonIndex = returningFromLesson ? FindLessonIndex(finishedLessonNumber, lessonCount) : 0;
+            lessonIndex = returningFromLesson
+                ? FindLessonIndex(returnLessonNumber, lessonCount)
+                : 0;
             selectedRow = returningFromLesson ? MenuRowSelection.Lessons : MenuRowSelection.Guides;
 
             if (ui != null)
@@ -199,6 +240,34 @@ namespace BraillePlay.GameMenu
             if (logoutConfirmPanel != null)
             {
                 logoutConfirmPanel.SetActive(active);
+            }
+        }
+
+        private void PlayVoiceClipOrFallback(AudioClip clip, string fallbackMessage)
+        {
+            if (clip != null)
+            {
+                if (voiceAudioSource != null)
+                {
+                    voiceAudioSource.Stop();
+                    voiceAudioSource.clip = clip;
+                    voiceAudioSource.Play();
+                }
+                return;
+            }
+
+            if (fallbackToTtsIfNoClip && TTSManager.Instance != null && !string.IsNullOrEmpty(fallbackMessage))
+            {
+                TTSManager.Instance.Speak(fallbackMessage);
+            }
+        }
+
+        private void StopVoiceClip()
+        {
+            if (voiceAudioSource != null)
+            {
+                voiceAudioSource.Stop();
+                voiceAudioSource.clip = null;
             }
         }
 
@@ -423,10 +492,7 @@ namespace BraillePlay.GameMenu
             SetInputLocked(false);
             SetLogoutPanelActive(true);
 
-            if (TTSManager.Instance != null && !string.IsNullOrEmpty(logoutPromptMessage))
-            {
-                TTSManager.Instance.Speak(logoutPromptMessage);
-            }
+            PlayVoiceClipOrFallback(logoutPromptClip, logoutPromptMessage);
         }
 
         public void CancelLogout()
@@ -438,10 +504,7 @@ namespace BraillePlay.GameMenu
             state = GameMenuState.MainMenu;
             SetInputLocked(false);
 
-            if (TTSManager.Instance != null && !string.IsNullOrEmpty(logoutCancelledMessage))
-            {
-                TTSManager.Instance.Speak(logoutCancelledMessage);
-            }
+            PlayVoiceClipOrFallback(logoutCancelledClip, logoutCancelledMessage);
         }
 
         public void ConfirmLogout()
@@ -453,9 +516,7 @@ namespace BraillePlay.GameMenu
             SetLogoutPanelActive(false);
             state = GameMenuState.Loading;
             SetInputLocked(true);
-
-            // I-clear dito ang session kung may UserSession / AuthManager ka:
-            // UserSession.Clear();
+            StopVoiceClip();
 
             if (string.IsNullOrEmpty(loginSceneName))
             {
