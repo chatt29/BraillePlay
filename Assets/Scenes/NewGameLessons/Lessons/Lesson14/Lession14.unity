@@ -1139,7 +1139,6 @@ GameObject:
   - component: {fileID: 1586095478}
   - component: {fileID: 1586095487}
   - component: {fileID: 1586095486}
-  - component: {fileID: 1586095485}
   - component: {fileID: 1586095488}
   m_Layer: 5
   m_Name: Lesson14Manager
@@ -1264,23 +1263,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &1586095485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586095473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca16e861051a50440bb9c3814c440e56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuizResultReporter
-  fallbackLessonNumber: 0
-  fallbackQuizNumber: 0
-  fallbackReturnSceneName: GameMenu
-  endMenu: {fileID: 1697122375}
-  backHandler: {fileID: 1441110342}
 --- !u!114 &1586095486
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1293,7 +1275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f66acb41195746f45b2d9934c0c83b88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RhymeQuizManager
-  resultReporter: {fileID: 0}
+  resultReporter: {fileID: 319370321}
   voiceAudioSource: {fileID: 0}
   letsQuizAudio: {fileID: 0}
   genericCorrectAudio: {fileID: 0}

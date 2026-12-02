@@ -1598,7 +1598,7 @@ MonoBehaviour:
   instructionsClip: {fileID: 8300000, guid: 35ccc576b5577974b892f2b824b2e95c, type: 3}
   welcomeSpeech: Welcome to Braille Play. You are currently in Main Menu...
   instructionSpeech: Use up and down to choose an option. Press submit to select.
-  moveSound: {fileID: 0}
+  moveSound: {fileID: 8300000, guid: 1162c61933e148c45bef68b06d74ac47, type: 3}
   wrapSound: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 0.85, b: 0.25, a: 1}
@@ -1608,7 +1608,7 @@ MonoBehaviour:
   allowSkipIntro: 1
   startupDelay: 0.5
   pauseBetweenClips: 0.4
-  introFallbackSeconds: 3.5
+  introFallbackSeconds: 5
   keyboardUp: 273
   keyboardDown: 274
   keyboardSubmit: 13
