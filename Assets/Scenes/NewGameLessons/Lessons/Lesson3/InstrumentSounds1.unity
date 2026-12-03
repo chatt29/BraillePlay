@@ -1561,6 +1561,10 @@ MonoBehaviour:
   welcomeAudio: {fileID: 8300000, guid: 97472bdd040c3f74286ecc443db2f803, type: 3}
   letsLearnAudio: {fileID: 0}
   lessonChoiceAudio: {fileID: 8300000, guid: 5d4b86cf1ba7dde4ebf8501eb84e4dc8, type: 3}
+  skipPromptAudio: {fileID: 8300000, guid: 1a556b14dae69234a8e6dccd87a3804b, type: 3}
+  skipCancelledAudio: {fileID: 8300000, guid: bc4138d3a920cc84e8f5d2ae752c5e8e, type: 3}
+  skipKey: 32
+  doublePressWindow: 0.4
   welcomeMessage: 
   letsLearnMessage: 
   lessonChoiceMessage: 

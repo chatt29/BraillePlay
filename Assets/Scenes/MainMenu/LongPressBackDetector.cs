@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Detects a 3-second hold of Backspace and raises OnLongPressBack once per
+/// Detects a hold of Backspace and raises OnLongPressBack once per
 /// hold (re-arms only after the key is released). Cross-scene: lives as a
 /// persistent singleton, added once in the bootstrap scene alongside the
 /// other DontDestroyOnLoad managers. Detection only - never decides what
@@ -41,11 +41,19 @@ public class LongPressBackDetector : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     private void Update()
     {
         if (Input.GetKey(backKey))
         {
-            heldTime += Time.deltaTime;
+            heldTime += Time.unscaledDeltaTime;
 
             if (!firedThisHold && heldTime >= holdSeconds)
             {
