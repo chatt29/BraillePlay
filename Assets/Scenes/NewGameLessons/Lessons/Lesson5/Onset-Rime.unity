@@ -352,8 +352,8 @@ MonoBehaviour:
   letsQuizAudio: {fileID: 8300000, guid: 991f7c275a789bd4db7f943c80b36aed, type: 3}
   letsQuizInstructionMessage: Great job learning! Now let's test your skills with
     a quiz.
-  genericCorrectAudio: {fileID: 8300000, guid: 90e2580d00d86d440b914433db041fc3, type: 3}
-  genericTryAgainAudio: {fileID: 8300000, guid: e4f9a5ae60016d2488f2c66cadae99b1, type: 3}
+  genericCorrectAudio: {fileID: 0}
+  genericTryAgainAudio: {fileID: 0}
   genericCompletedAudio: {fileID: 0}
   repeatQuestionAudio: {fileID: 0}
   completedMessage: Great job! You finished the onset and rime quiz.
@@ -375,7 +375,7 @@ MonoBehaviour:
     successAudio: {fileID: 0}
     supportAudio: {fileID: 0}
     targetWordAudio: {fileID: 8300000, guid: 6d798b6c7d4a35c40860a5f0a81307b2, type: 3}
-    onsetAudioPromptClip: {fileID: 8300000, guid: b1eb52ff0a3b3704a81d12558de6f783, type: 3}
+    onsetAudioPromptClip: {fileID: 8300000, guid: 3c9ba06cfbed4d542b827be9832cdc88, type: 3}
     correctOnsetBraillePattern: 100100
   - displayLabel: 
     categoryLabel: 
@@ -389,7 +389,7 @@ MonoBehaviour:
     successAudio: {fileID: 0}
     supportAudio: {fileID: 0}
     targetWordAudio: {fileID: 8300000, guid: 68a70bcf4719d9349afd9dc17a34f4f2, type: 3}
-    onsetAudioPromptClip: {fileID: 8300000, guid: 4db4ea94424ce694d9acc168313c4556, type: 3}
+    onsetAudioPromptClip: {fileID: 8300000, guid: 9ec41284c786c8a46854ac8b11c11a1a, type: 3}
     correctOnsetBraillePattern: 101100
   - displayLabel: 
     categoryLabel: 
@@ -403,7 +403,7 @@ MonoBehaviour:
     successAudio: {fileID: 0}
     supportAudio: {fileID: 0}
     targetWordAudio: {fileID: 8300000, guid: d377a0b5f171dee4daf7478c2cf856fa, type: 3}
-    onsetAudioPromptClip: {fileID: 8300000, guid: 5c00f3b8f53a5c84ca9c64b4cf3aac82, type: 3}
+    onsetAudioPromptClip: {fileID: 8300000, guid: ceddf9a838ec71940b29bf5d576fa213, type: 3}
     correctOnsetBraillePattern: 110100
   - displayLabel: 
     categoryLabel: 
