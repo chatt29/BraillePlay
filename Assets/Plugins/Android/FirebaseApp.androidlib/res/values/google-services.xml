@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/gcm_defaultSenderId,@string/google_storage_bucket,@string/project_id,@string/google_api_key,@string/google_crash_reporting_api_key,@string/google_app_id">
+  <string name="gcm_defaultSenderId" translatable="false">423463311703</string>
+  <string name="google_storage_bucket" translatable="false">brailleplay-459d7.firebasestorage.app</string>
+  <string name="project_id" translatable="false">brailleplay-459d7</string>
+  <string name="google_api_key" translatable="false">AIzaSyCpNsWpVaV5HT2zVn0t8Cf6MEHGjdOH4PQ</string>
+  <string name="google_crash_reporting_api_key" translatable="false">AIzaSyCpNsWpVaV5HT2zVn0t8Cf6MEHGjdOH4PQ</string>
+  <string name="google_app_id" translatable="false">1:423463311703:android:52031a658b352395738612</string>
+</resources>

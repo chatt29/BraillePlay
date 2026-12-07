@@ -123,7 +123,7 @@ MonoBehaviour:
     lessonNumber: 16
     quizzes:
     - quizTitle: 'Lesson 16: Miki and Nikki Quiz'
-      sceneName: Miki and Nikki
+      sceneName: MikiandNikki
       quizNumber: 1
   - lessonTitle: 'Lesson 17: Naming Words(Nouns)'
     titleClip: {fileID: 8300000, guid: 906552edcd302504c8c6fe6808c49026, type: 3}
