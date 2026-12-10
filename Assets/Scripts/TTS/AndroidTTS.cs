@@ -6,17 +6,62 @@ using System;
 
 public class AndroidTTS : MonoBehaviour, ITTS
 {
+    private volatile bool initialized = false;
+    private bool speaking = false; // used by the non-Android fallback only
+
 #if UNITY_ANDROID && !UNITY_EDITOR
 
     private AndroidJavaObject textToSpeech;
     private AndroidJavaObject activity;
 
+    private volatile bool initFailed = false;
+    private bool settingsApplied = false;
+
+    // Rate/pitch/message requested before the engine finished starting up.
+    // Android's TTS engine initializes asynchronously, so anything called
+    // before onInit() would otherwise be silently dropped.
+    private float rate = 1f;
+    private float pitch = 1f;
+    private string pendingMessage;
+
+    // Java's isSpeaking() can briefly be false right after speak(), so we
+    // treat the first moments after a speak call as "speaking".
+    private float lastSpeakTime = -10f;
+    private const float StartGraceSeconds = 0.3f;
+
 #endif
 
-    private bool initialized = false;
-    private bool speaking = false;
+    public bool IsSpeaking
+    {
+        get
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
 
-    public bool IsSpeaking => speaking;
+            if (initFailed)
+                return false;
+
+            // Waiting for the engine to start counts as "about to speak"
+            if (!initialized || textToSpeech == null)
+                return pendingMessage != null;
+
+            if (Time.unscaledTime - lastSpeakTime < StartGraceSeconds)
+                return true;
+
+            try
+            {
+                return textToSpeech.Call<bool>("isSpeaking");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AndroidTTS] isSpeaking failed: " + e.Message);
+                return false;
+            }
+
+#else
+            return speaking;
+#endif
+        }
+    }
 
     public void Initialize()
     {
@@ -37,6 +82,7 @@ public class AndroidTTS : MonoBehaviour, ITTS
         }
         catch (Exception e)
         {
+            initFailed = true;
             Debug.LogError("Android TTS initialization failed:\n" + e);
         }
 
@@ -49,23 +95,19 @@ public class AndroidTTS : MonoBehaviour, ITTS
 
     public void Speak(string message)
     {
-        if (!initialized)
-            return;
-
 #if UNITY_ANDROID && !UNITY_EDITOR
 
-        if (textToSpeech == null)
+        if (initFailed || string.IsNullOrWhiteSpace(message))
             return;
 
-        speaking = true;
+        // Engine not ready yet: remember the message and say it as soon as it is
+        if (!initialized || textToSpeech == null)
+        {
+            pendingMessage = message;
+            return;
+        }
 
-        textToSpeech.Call<int>(
-            "speak",
-            message,
-            0,
-            null,
-            "BraillePlaySpeech"
-        );
+        SpeakNow(message);
 
 #else
 
@@ -74,13 +116,92 @@ public class AndroidTTS : MonoBehaviour, ITTS
 #endif
     }
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+
+    private void SpeakNow(string message)
+    {
+        try
+        {
+            // QUEUE_FLUSH = 0. An empty Bundle avoids passing a null argument
+            // through JNI, which can make method lookup fail.
+            using (AndroidJavaObject bundle = new AndroidJavaObject("android.os.Bundle"))
+            {
+                textToSpeech.Call<int>("speak", message, 0, bundle, "BraillePlaySpeech");
+            }
+
+            lastSpeakTime = Time.unscaledTime;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[AndroidTTS] speak failed:\n" + e);
+        }
+    }
+
+    private void Update()
+    {
+        if (initFailed)
+        {
+            pendingMessage = null;
+            return;
+        }
+
+        if (!initialized || textToSpeech == null)
+            return;
+
+        // Runs once on the main thread after the engine reports ready
+        if (!settingsApplied)
+        {
+            settingsApplied = true;
+            ApplyLanguageAndVoiceSettings();
+        }
+
+        if (pendingMessage != null)
+        {
+            string message = pendingMessage;
+            pendingMessage = null;
+            SpeakNow(message);
+        }
+    }
+
+    private void ApplyLanguageAndVoiceSettings()
+    {
+        try
+        {
+            using (AndroidJavaClass locale = new AndroidJavaClass("java.util.Locale"))
+            using (AndroidJavaObject us = locale.GetStatic<AndroidJavaObject>("US"))
+            {
+                textToSpeech.Call<int>("setLanguage", us);
+            }
+
+            textToSpeech.Call<int>("setSpeechRate", rate);
+            textToSpeech.Call<int>("setPitch", pitch);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[AndroidTTS] Applying settings failed: " + e.Message);
+        }
+    }
+
+#endif
+
     public void Stop()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
 
-        if (textToSpeech != null)
+        pendingMessage = null;
+        lastSpeakTime = -10f;
+
+        if (textToSpeech != null && initialized)
         {
-            textToSpeech.Call("stop");
+            try
+            {
+                // stop() returns int, so it must be called as Call<int>
+                textToSpeech.Call<int>("stop");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AndroidTTS] stop failed: " + e.Message);
+            }
         }
 
 #endif
@@ -92,10 +213,19 @@ public class AndroidTTS : MonoBehaviour, ITTS
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
 
+        pendingMessage = null;
+
         if (textToSpeech != null)
         {
-            textToSpeech.Call("stop");
-            textToSpeech.Call("shutdown");
+            try
+            {
+                textToSpeech.Call<int>("stop");
+                textToSpeech.Call("shutdown"); // returns void
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AndroidTTS] shutdown failed: " + e.Message);
+            }
 
             textToSpeech.Dispose();
             textToSpeech = null;
@@ -106,44 +236,50 @@ public class AndroidTTS : MonoBehaviour, ITTS
         speaking = false;
     }
 
-    public void SetRate(float rate)
+    public void SetRate(float value)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
 
-        if (textToSpeech != null)
-            textToSpeech.Call<int>("setSpeechRate", rate);
+        rate = value;
+
+        if (initialized && textToSpeech != null)
+        {
+            try { textToSpeech.Call<int>("setSpeechRate", rate); }
+            catch (Exception e) { Debug.LogWarning("[AndroidTTS] setSpeechRate failed: " + e.Message); }
+        }
 
 #endif
     }
 
-    public void SetPitch(float pitch)
+    public void SetPitch(float value)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
 
-        if (textToSpeech != null)
-            textToSpeech.Call<int>("setPitch", pitch);
+        pitch = value;
+
+        if (initialized && textToSpeech != null)
+        {
+            try { textToSpeech.Call<int>("setPitch", pitch); }
+            catch (Exception e) { Debug.LogWarning("[AndroidTTS] setPitch failed: " + e.Message); }
+        }
 
 #endif
     }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
 
+    // Called from the Android callback thread: only flip flags here.
+    // The actual Java calls happen in Update() on Unity's main thread.
     public void OnInitialized()
     {
         initialized = true;
-
-        if (textToSpeech != null)
-        {
-            AndroidJavaClass locale =
-                new AndroidJavaClass("java.util.Locale");
-
-            textToSpeech.Call<int>(
-                "setLanguage",
-                locale.GetStatic<AndroidJavaObject>("US")
-            );
-        }
-
         Debug.Log("Android TTS Ready");
+    }
+
+    public void OnInitFailed()
+    {
+        initFailed = true;
+        Debug.LogError("Android TTS failed to initialize.");
     }
 
     private class TTSInitListener : AndroidJavaProxy
@@ -159,13 +295,9 @@ public class AndroidTTS : MonoBehaviour, ITTS
         public void onInit(int status)
         {
             if (status == 0)
-            {
                 owner.OnInitialized();
-            }
             else
-            {
-                Debug.LogError("Android TTS failed to initialize.");
-            }
+                owner.OnInitFailed();
         }
     }
 

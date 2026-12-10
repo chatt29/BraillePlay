@@ -15,7 +15,7 @@ public class TTSManager : MonoBehaviour
     [Range(0.5f, 2f)]
     public float pitch = 1f;
 
-    [Tooltip("On by default so speech survives scene transitions instead of getting cut off mid-utterance when the scene that created it unloads.")]
+    [Tooltip("Off by default (per-scene setup). Tick this so speech survives scene transitions instead of getting cut off mid-utterance when the scene that created it unloads.")]
     public bool dontDestroyOnLoad = false;
 
     public bool debugLogs = true;
@@ -69,7 +69,16 @@ public class TTSManager : MonoBehaviour
             Instance = null;
 
         if (platformTTS != null)
-            platformTTS.Shutdown();
+        {
+            try
+            {
+                platformTTS.Shutdown();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[TTS] Shutdown failed: " + e.Message);
+            }
+        }
     }
 
     private void Initialize()
@@ -82,13 +91,33 @@ public class TTSManager : MonoBehaviour
 #else
         platformTTS = gameObject.AddComponent<WindowsTTS>();
 #endif
-        platformTTS.Initialize();
-        platformTTS.SetRate(speechRate);
-        platformTTS.SetPitch(pitch);
+
+        try
+        {
+            platformTTS.Initialize();
+            platformTTS.SetRate(speechRate);
+            platformTTS.SetPitch(pitch);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[TTS] Initialization error:\n" + e);
+        }
+
         initialized = true;
 
         if (debugLogs)
             Debug.Log("[TTS] Initialized");
+    }
+
+    /// <summary>
+    /// Starts the platform TTS engine early without speaking. Android's engine
+    /// starts asynchronously, so call this in a scene that loads before the
+    /// first spoken line (e.g. the main menu) or at the start of a scene.
+    /// </summary>
+    public void Warmup()
+    {
+        if (!initialized)
+            Initialize();
     }
 
     public void Speak(string message)
@@ -113,6 +142,34 @@ public class TTSManager : MonoBehaviour
         speakCoroutine = StartCoroutine(SpeakRoutine(message));
     }
 
+    /// <summary>
+    /// Speaks a message and waits until it finishes, with timeouts so a
+    /// failing or silent TTS engine can never block the calling coroutine.
+    /// </summary>
+    public IEnumerator SpeakAndWait(string message, float maxSeconds = 8f)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            yield break;
+
+        Speak(message);
+
+        float t = 0f;
+
+        // Wait for speech to actually start (max 1.5s)
+        while (!IsSpeaking && t < 1.5f)
+        {
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        // Wait for it to finish (bounded)
+        while (IsSpeaking && t < maxSeconds)
+        {
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
+    }
+
     IEnumerator SpeakRoutine(string message)
     {
         yield return null;
@@ -121,7 +178,16 @@ public class TTSManager : MonoBehaviour
             Debug.Log("[TTS] " + message);
 
         OnSpeak?.Invoke(message);
-        platformTTS.Speak(message);
+
+        try
+        {
+            platformTTS.Speak(message);
+        }
+        catch (Exception e)
+        {
+            // A TTS failure must never stop the calling flow
+            Debug.LogError("[TTS] Speak failed:\n" + e);
+        }
     }
 
     public void StopSpeaking()
@@ -135,7 +201,14 @@ public class TTSManager : MonoBehaviour
             speakCoroutine = null;
         }
 
-        platformTTS.Stop();
+        try
+        {
+            platformTTS.Stop();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TTS] Stop failed: " + e.Message);
+        }
     }
 
     public void SetSpeechRate(float rate)
